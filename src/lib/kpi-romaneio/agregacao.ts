@@ -965,6 +965,8 @@ function pontoConfirmado(linha: LinhaGeocodificada, geo: { lat: number; lng: num
   return geo != null && cadastro != null && haversine(geo.lat, geo.lng, cadastro.lat, cadastro.lng) <= RAIO_CADASTRO_CONFIRMA_PONTO_M
 }
 
+const PARADA_LONGA_VENCE_PONTO_CONFIRMADO = process.env.KPI_PARADA_LONGA_OFF !== '1'
+const DURACAO_MIN_PARADA_LONGA_PONTO_CONFIRMADO_MIN = Number(process.env.KPI_PARADA_LONGA_MIN ?? 20)
 function acharParadaProximaPropriaIsolada(
   linha: LinhaGeocodificada,
   cadastro: { lat: number; lng: number } | null,
@@ -987,7 +989,12 @@ function acharParadaProximaPropriaIsolada(
   // ponto confirmado por outra fonte, parada a 500 m-2 km e' outro lugar.
   // Medido 05-20/10: nos 13 casos assim o caminhao nunca passou a menos de
   // 700 m do ponto.
-  if (!pontoAproximadoPorEndereco(linha.endereco) && pontoConfirmado(linha, geo, cadastro)) return null
+  // 01/12 (Erica, RQV9D97/2506199 Mercado do Marreta, Sapucaia): carro parado
+  // 47 + 51 min no mesmo lugar a ~950 m do ponto CNEFE "exato" -- o ponto e'
+  // que estava fora. Com ponto confirmado a parada so' vale se for LONGA:
+  // passagem e parada rapida de outro lugar (os casos da orla) ficam de fora.
+  const soParadaLonga = !pontoAproximadoPorEndereco(linha.endereco) && pontoConfirmado(linha, geo, cadastro)
+  if (soParadaLonga && !PARADA_LONGA_VENCE_PONTO_CONFIRMADO) return null
   // F4-04 (GEO-28): numero igual numa rua homonima, sem CEP nem bairro
   // batendo ('exato_nao_confirmado', ex. MARIA SOARES SENDAS 4200 no CEP de
   // Venda Velha). O ponto pode estar em outro bairro: parada a 500 m-2 km dele
@@ -1001,6 +1008,7 @@ function acharParadaProximaPropriaIsolada(
     if (p.classificacao !== 'FORA_BASE' || p.lat == null || p.lng == null) continue
     const duracaoMin = duracaoParadaMin(p)
     if (duracaoMin < DURACAO_MIN_PARADA_PROXIMA_PROPRIA_MIN) continue
+    if (soParadaLonga && duracaoMin < DURACAO_MIN_PARADA_LONGA_PONTO_CONFIRMADO_MIN) continue
     if (ponteComSinal && !ehParadaDaPonte(p) && !paradasPonte.some(q =>
       q.classificacao === 'FORA_BASE' && sobrepoeNoTempo(p, q) && duracaoParadaMin(q) >= DURACAO_MIN_PARADA_PROXIMA_PROPRIA_MIN,
     )) continue
