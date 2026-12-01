@@ -6865,6 +6865,21 @@ describe('KPI-03: parada só no cadastro Unitrac longe do endereço', () => {
     expect(d.chegada).toBe('2026-10-31T11:46:00.000Z')
   })
 
+  // 01/12 (RQU3B36/2506309 BRASA E SUSHI, ESTRADA AGUA QUENTE, S/N): o ponto
+  // "manual" de 25/08 era de OUTRO cliente sem numero na mesma estrada (a chave
+  // do endereco S/N e' a mesma pra todos) e ficava a 2,9 km; o carro parou 48
+  // min a 15 m do cadastro. Ponto manual em endereco sem numero nao e' prova.
+  it('ponto manual em endereço SEM NÚMERO não é confirmado: o cadastro vence (BRASA E SUSHI 01/12)', () => {
+    const [d] = chamarNutryMax([nf({ endereco: 'ESTRADA DE PONTA NEGRA, S/N - PONTA NEGRA, MARICA', geoPrecisao: undefined, geoVerificadoManual: true })], { placa: 'RQU5H30', alvos, visitasPorNf: visitas(), paradasPorOutraPlaca: ponte })
+    expect(d.status).toBe('confirmado_gps')
+    expect(d.chegada).toBe('2026-10-31T11:46:00.000Z')
+  })
+
+  it('ponto manual em endereço COM número continua confirmado: fica pendente', () => {
+    const [d] = chamarNutryMax([nf({ geoPrecisao: undefined, geoVerificadoManual: true })], { placa: 'RQU5H30', alvos, visitasPorNf: visitas(), paradasPorOutraPlaca: ponte })
+    expect(d.status).toBe('pendente')
+  })
+
   it('alvo feito na Unitrac (situação 1) continua ENTREGUE (fora desta regra)', () => {
     const feito = [alvo('2453742', 1, { placaNorm: 'RQU5H30', pontoLat: cadastro.lat, pontoLng: cadastro.lng, feitoISO: '2026-10-31T11:50:00.000Z' })]
     const [d] = chamarNutryMax([nf()], { placa: 'RQU5H30', alvos: feito, visitasPorNf: visitas(), paradasPorOutraPlaca: ponte })

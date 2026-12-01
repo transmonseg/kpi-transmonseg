@@ -956,7 +956,12 @@ const RAIO_CADASTRO_CONFIRMA_PONTO_M = 300
  *  (pontoCorroborado), numero exato/interpolado no CNEFE ou cadastro
  *  Unitrac a <= 300 m. */
 function pontoConfirmado(linha: LinhaGeocodificada, geo: { lat: number; lng: number } | null, cadastro: { lat: number; lng: number } | null): boolean {
-  if (linha.geoVerificadoManual || linha.pontoCorroborado) return true
+  // 01/12 (RQU3B36/2506309, ESTRADA AGUA QUENTE, S/N): a correcao manual
+  // fica gravada pela CHAVE do endereco, e endereco sem numero e' a mesma
+  // chave pra todo cliente da rua -- o ponto de um vale pro outro (2,9 km de
+  // erro). Ali o ponto manual segue sendo usado, mas nao e' prova.
+  if (linha.geoVerificadoManual && !enderecoSemNumero(linha.endereco)) return true
+  if (linha.pontoCorroborado) return true
   // Numero exato (ou interpolado entre vizinhos) no CNEFE, escolhido pelo
   // CEP/bairro do Censo (auditoria 20/10, GEO-01). Na medicao de 6.711
   // enderecos, 100% dos que tinham numero+CEP no IBGE ficaram a <30 m.
@@ -1099,6 +1104,14 @@ function mesmoClienteOuEndereco(a: { clienteCodigo?: string | null; endereco: st
  *  Ana validou como entregue: EST ESTREITO S/N, ROD MARIO COVAS SN, ESTRADA
  *  137, Ilha Grande). Rua urbana com numero nao entra (06/10, TOS0F89: parada
  *  no Centro "confirmando" Rio Comprido a 3,8 km). */
+/** Endereco sem numero da casa (vazio, S/N, 0): a chave do cache e' a mesma
+ *  pra todo cliente da rua. */
+export function enderecoSemNumero(endereco: string): boolean {
+  const e = endereco.toUpperCase().replace(/^\s*-?\s*/, '')
+  const numero = e.match(/^[^,]*,\s*([^-]*?)\s*-/)?.[1]?.trim() || numeroColadoNaRua(e)
+  return numero === '' || /^(S\/?N|SN|0+)$/.test(numero)
+}
+
 export function pontoAproximadoPorEndereco(endereco: string): boolean {
   if (acessoSomentePorBarco(endereco)) return true
   const e = endereco.toUpperCase().replace(/^\s*-?\s*/, '')
