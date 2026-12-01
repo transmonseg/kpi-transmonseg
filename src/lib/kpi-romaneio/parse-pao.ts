@@ -170,6 +170,7 @@ function herdarCidadeDaCarga(linhas: LinhaRomaneio[], explicitos: boolean[]): vo
 // direto no nome do cliente sem nenhum separador de 2+ espacos (ver
 // `dividirClienteEndereco`).
 const PREFIXO_LOGRADOURO_RE = /(RUA|AVENIDA|AVN|ESTRADA|TRAVESSA|ALAMEDA|LARGO|PRA[CÇ]A|ROD(?:OVIA)?)(?=[ ,.]|$)/
+const PREFIXO_ABREVIADO_RE = /(?<=\S)(ETR|EST|PCA|AV|R)[.:]? (?=[A-ZÀ-Ÿ].*\d)/
 
 // O layout normal do PDF (via pdf-parse, sem opcao de layout) cola 4
 // colunas por linha de entrega -- CLIENTE, ENDERECO, BAIRRO, numeros de
@@ -184,7 +185,7 @@ const PREFIXO_LOGRADOURO_RE = /(RUA|AVENIDA|AVN|ESTRADA|TRAVESSA|ALAMEDA|LARGO|P
 // Em ambos os casos o BAIRRO (penultima coluna) e os NUMEROS (ultima) ja'
 // saem certos do split; so' precisamos reconstruir cliente/endereco a
 // partir do que sobrou.
-function dividirClienteEndereco(restante: string[]): { clienteNome: string; enderecoRua: string } {
+export function dividirClienteEndereco(restante: string[]): { clienteNome: string; enderecoRua: string } {
   if (restante.length === 0) return { clienteNome: '', enderecoRua: '' }
   if (restante.length >= 2) {
     // Caso (a): a ultima coluna que sobrou e' o endereco de verdade; tudo
@@ -201,6 +202,14 @@ function dividirClienteEndereco(restante: string[]): { clienteNome: string; ende
   const m = glued.match(PREFIXO_LOGRADOURO_RE)
   if (m && m.index !== undefined && m.index > 0) {
     return { clienteNome: glued.slice(0, m.index).trim(), enderecoRua: glued.slice(m.index).trim() }
+  }
+  // 01/12: logradouro abreviado (R, AV, EST, ETR, PCA) colado no nome
+  // ("MENDANHAEST DO MENDANHA,4517"). Abreviacao curta aparece dentro de
+  // nome comum, entao so' corta quando ela vem grudada no fim do nome (sem
+  // espaco antes) e o resto tem numero -- "BAR DO ZE" segue inteiro.
+  const a = glued.match(PREFIXO_ABREVIADO_RE)
+  if (a && a.index !== undefined && a.index > 0) {
+    return { clienteNome: glued.slice(0, a.index).trim(), enderecoRua: glued.slice(a.index).trim() }
   }
   return { clienteNome: glued, enderecoRua: '' }
 }

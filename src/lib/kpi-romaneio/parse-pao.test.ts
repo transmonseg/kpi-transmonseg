@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { parsePaoTexto } from './parse-pao'
+import { parsePaoTexto, dividirClienteEndereco } from './parse-pao'
 
 // Texto real extraido via pdf-parse de "PROGRAMAÇÃO JAC (CONGELADO) 15-09.pdf"
 // (grupo WhatsApp KPI AJUSTES, 15/09) -- ROMANEIO 1 completo.
@@ -489,5 +489,35 @@ ORDEMNOTA FISCALCLIENTEENDEREÇOBAIRROQTD CAIXASPESO BRUTO PESO LÍQUIDOVALOR BR
     const { linhas, escala } = parsePaoTexto(texto('TTI-9B98'), '2026-11-06')
     expect(linhas[0].placa).toBe('TTI-9B98')
     expect(escala[0].placaNorm).toBe('TTI9B98')
+  })
+})
+
+// 01/12: PDF do pão veio com o endereço colado no nome e logradouro ABREVIADO
+// (R, AV, AV., AV:, EST, ETR, PCA). Sem o corte o endereço ficava vazio e
+// a nota ia "a revisar" mesmo com o carro parado no cliente (RQO1B27).
+describe('dividirClienteEndereco: logradouro abreviado colado no nome (01/12)', () => {
+  it.each([
+    ['PREZUNIC VOLUNTÁRIOSR VOLUNTARIOS DA PATRIA,222', 'PREZUNIC VOLUNTÁRIOS', 'R VOLUNTARIOS DA PATRIA,222'],
+    ['PREZUNIC LARANJEIRASR DAS LARANJEIRAS,139', 'PREZUNIC LARANJEIRAS', 'R DAS LARANJEIRAS,139'],
+    ['HORTIFRUTI PRADO JUNIORAV. PRADO JUNIOR,257', 'HORTIFRUTI PRADO JUNIOR', 'AV. PRADO JUNIOR,257'],
+    ['PROJAC 2016EST DOS BANDEIRANTE,6273', 'PROJAC 2016', 'EST DOS BANDEIRANTE,6273'],
+    ['PREZUNIC JACAREPAGUAEST DE JACAREPAGUA,6069', 'PREZUNIC JACAREPAGUA', 'EST DE JACAREPAGUA,6069'],
+    ['HORTIFRUTI BARRAPCA PROFESSOR SOUZA ARAUJO,390', 'HORTIFRUTI BARRA', 'PCA PROFESSOR SOUZA ARAUJO,390'],
+    ['PREZUNIC MARAPENDIAV DAS AMERICAS, 04245', 'PREZUNIC MARAPENDI', 'AV DAS AMERICAS, 04245'],
+    ['HORTIFRUTI RECREIOAV: DAS AMERICAS,15109', 'HORTIFRUTI RECREIO', 'AV: DAS AMERICAS,15109'],
+    ['MERCADO ADONAI RIO SAO PAULOETR RIO SAO PAULO, 1239', 'MERCADO ADONAI RIO SAO PAULO', 'ETR RIO SAO PAULO, 1239'],
+    ['MERCADO ADONAI MENDANHAEST DO MENDANHA,4517', 'MERCADO ADONAI MENDANHA', 'EST DO MENDANHA,4517'],
+    ['MERCADO ADONAI DE SANTISSIMOEST DO LAMEIRAO, 1300', 'MERCADO ADONAI DE SANTISSIMO', 'EST DO LAMEIRAO, 1300'],
+    ['MERCADO ADONAI DE INHOAIBAEST DE INHOAIBA,0, QUADRA 31 LOTE 32', 'MERCADO ADONAI DE INHOAIBA', 'EST DE INHOAIBA,0, QUADRA 31 LOTE 32'],
+    ['MERCADO ADONAI DE VILA NOVA.EST SANTA MARIA, 661', 'MERCADO ADONAI DE VILA NOVA.', 'EST SANTA MARIA, 661'],
+    ['MERCADO ADONAI DO MATO ALTOEST DO MATO ALTO, 808', 'MERCADO ADONAI DO MATO ALTO', 'EST DO MATO ALTO, 808'],
+  ])('%s', (colado, nome, rua) => {
+    expect(dividirClienteEndereco([colado])).toEqual({ clienteNome: nome, enderecoRua: rua })
+  })
+
+  it('nome sem endereço colado continua inteiro (sem número depois da abreviação)', () => {
+    expect(dividirClienteEndereco(['BAR DO ZE'])).toEqual({ clienteNome: 'BAR DO ZE', enderecoRua: '' })
+    expect(dividirClienteEndereco(['PADARIA SANTA MARTA - SM RECREIO'])).toEqual({ clienteNome: 'PADARIA SANTA MARTA - SM RECREIO', enderecoRua: '' })
+    expect(dividirClienteEndereco(['SUPERMERCADOS CAMPEAO MADUREIRA'])).toEqual({ clienteNome: 'SUPERMERCADOS CAMPEAO MADUREIRA', enderecoRua: '' })
   })
 })
