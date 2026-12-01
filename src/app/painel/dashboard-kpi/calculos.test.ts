@@ -110,3 +110,35 @@ describe('cor da taxa com a meta do cliente (KPI-06)', () => {
     }
   })
 })
+
+// Invariante (01/12, operação de 23:26 vista pelo cliente): km e tempoOperacaoMin
+// são do DIA DA PLACA e vêm repetidos em cada carga dela. Uma 2ª carga da mesma
+// placa no mesmo dia (normal + pão) nunca pode mudar km nem operação.
+describe('invariante: km e operação são por placa-dia', () => {
+  const base = [
+    dia('2026-11-24', { taxa: 100, entregues: 30, nfsNaConta: 30, cargas: [carga('AAA1A11', 20, 20, 180, 600, 15), carga('BBB2B22', 10, 10, 90, 420, 20)] }),
+    dia('2026-11-25', { taxa: 100, entregues: 25, nfsNaConta: 25, cargas: [carga('AAA1A11', 25, 25, 210, 650, 14)] }),
+  ]
+  const comSegundaCarga = base.map(d => ({
+    ...d,
+    resumo: { ...d.resumo, cargas: d.resumo.cargas.flatMap(c => [c, { ...c, carga: `PAO-${c.carga}`, nfPlanejado: 1, nfConfirmadas: 1 }]) },
+  }))
+  const a = agregar(base)
+  const b = agregar(comSegundaCarga)
+
+  it('totais, série e médias do período não mudam', () => {
+    expect(b.km).toBeCloseTo(a.km)
+    expect(b.operacaoMedia).toBe(a.operacaoMedia)
+    expect(b.serie.map(s => s.km)).toEqual(a.serie.map(s => s.km))
+  })
+
+  it('cada placa: km, km/dia, operação e cada dia do drawer não mudam', () => {
+    for (const pa of a.placas) {
+      const pb = b.placas.find(p => p.placa === pa.placa)!
+      expect(pb.km, pa.placa).toBeCloseTo(pa.km!)
+      expect(kmPorDia(pb), pa.placa).toBeCloseTo(kmPorDia(pa)!)
+      expect(pb.operacaoMedia, pa.placa).toBe(pa.operacaoMedia)
+      expect(pb.porDia.map(d => [d.data, d.km, d.operacao]), pa.placa).toEqual(pa.porDia.map(d => [d.data, d.km, d.operacao]))
+    }
+  })
+})

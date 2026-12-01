@@ -34,7 +34,15 @@ if [ -z "${SR+x}" ]; then
   SR=$(sudo -n -u postgres psql -d kpi_transmonseg -tAc "WITH n AS (SELECT c.data, replace(p->>'placa','-','') || CASE c.cliente WHEN 'nutrimax' THEN ' Nutry' WHEN 'rioquality' THEN ' Rio Quality' ELSE ' ' || c.cliente END placa FROM kpi_ao_vivo_calculo c, jsonb_array_elements(c.resultado->'placas') p, jsonb_array_elements(p->'nfs') x WHERE c.data BETWEEN date '$DIA' - 13 AND date '$DIA' AND x->>'status' LIKE 'SEM RASTREADOR%') SELECT coalesce(string_agg(placa || ':' || hoje || ':' || dias, ';' ORDER BY hoje DESC), '') FROM (SELECT placa, count(*) FILTER (WHERE data = '$DIA') hoje, count(DISTINCT data) dias FROM n GROUP BY placa) t WHERE hoje > 0" 2>/dev/null | tr -d '\n')
 fi
 echo "rastreador mudo com carga: ${SR:-nenhum}"
-TEXTO=$(DIA="$DIA" SAIDA="$SAIDA" ROM_N="$ROM_N" ORF="$ORF" SR="$SR" python3 - <<'PY'
+# 01/12: numero absurdo no Dashboard chegou ao cliente antes de nos (operacao 23:26
+# por somar 2 cargas da mesma placa). Lista placa-dia com operacao > 20h, km > 800
+# ou chegada antes da saida. RQ faz 16-18h de verdade, por isso o limite e' 20h.
+# SAN="<texto>" no ambiente pula a consulta (teste em DRY). Fail-open.
+if [ -z "${SAN+x}" ]; then
+  SAN=$(sudo -n -u postgres psql -d kpi_transmonseg -tAc "SELECT coalesce(string_agg(DISTINCT x, '; '), '') FROM (SELECT replace(c->>'placa','-','') || CASE k.cliente WHEN 'nutrimax' THEN ' Nutry' WHEN 'rioquality' THEN ' RQ' ELSE ' ' || k.cliente END || ' ' || concat_ws('/', CASE WHEN (c->>'tempoOperacaoMin')::numeric > 1200 THEN 'operacao ' || round((c->>'tempoOperacaoMin')::numeric/60,1) || 'h' END, CASE WHEN (c->>'km')::numeric > 800 THEN 'km ' || round((c->>'km')::numeric) END, CASE WHEN c->>'chegada' ~ '^[0-9]{2}:[0-9]{2}' AND c->>'saida' ~ '^[0-9]{2}:[0-9]{2}' AND c->>'chegada' < c->>'saida' THEN 'chegada ' || (c->>'chegada') || ' antes da saida ' || (c->>'saida') END) x FROM kpi_dashboard_kpis k, jsonb_array_elements(k.resumo->'cargas') c WHERE k.data = '$DIA') t WHERE x !~ ' $'" 2>/dev/null | tr -d '\n')
+fi
+echo "dashboard suspeito: ${SAN:-nada}"
+TEXTO=$(DIA="$DIA" SAIDA="$SAIDA" ROM_N="$ROM_N" ORF="$ORF" SR="$SR" SAN="$SAN" python3 - <<'PY'
 import os,re
 d={}
 for l in os.environ["SAIDA"].splitlines():
@@ -54,6 +62,8 @@ if "|" in orf:
     # >=20 linhas: placas sem cadastro da Rio Quality aparecem quase todo dia e nao viram alerta diario
     if n.isdigit() and int(n)>=20:
         motivos.append(f"{n} linhas do romaneio estao sem veiculo no cadastro (placas: {placas}) -- o motor de desvio nao enxerga essas rotas")
+san=os.environ.get("SAN","").strip()
+if san: motivos.append(f"numero suspeito no Dashboard ({san}) -- conferir antes do cliente ver")
 if tot==0: motivos.append("a auditoria nao leu nenhuma nota")
 if fn>=10: motivos.append(f"{fn} notas NAO entregues mas o GPS parou no cliente")
 if fp>=15: motivos.append(f"{fp} notas entregues sem o caminhao chegar perto")

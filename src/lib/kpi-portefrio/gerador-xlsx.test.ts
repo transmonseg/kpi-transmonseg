@@ -13,7 +13,7 @@ describe('gerarKpiPortefrioXlsx', () => {
   it('gera um XLSX valido com cabecalho e uma linha de dado', async () => {
     const buf = await gerarKpiPortefrioXlsx([LINHA], '2026-08-24')
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buf)
+    await wb.xlsx.load(buf as unknown as ArrayBuffer)
     const ws = wb.getWorksheet('KPI 2026-08-24')
     expect(ws).toBeDefined()
     const header = ws!.getRow(1).values as unknown[]
@@ -27,7 +27,7 @@ describe('gerarKpiPortefrioXlsx', () => {
     const naoVisitado: LinhaKpiPortefrio = { ...LINHA, visitado: false, horarioChegada: null, tempMin: null, tempMax: null, tempMedia: null }
     const buf = await gerarKpiPortefrioXlsx([naoVisitado], '2026-08-24')
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buf)
+    await wb.xlsx.load(buf as unknown as ArrayBuffer)
     const ws = wb.getWorksheet('KPI 2026-08-24')
     const linha = ws!.getRow(2).values as unknown[]
     expect(linha[6]).toBe('Não') // coluna Visitado

@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { aplicarOrdemRota, naOrdemIndices, viagemInvertida } from './ordem-rota'
+import { aplicarOrdemRota, naOrdemIndices, viagemInvertida, type OrdemDaNf, type ResumoOrdem } from './ordem-rota'
 
-const nf = (nf: string, chegada: string | null, situacao = 'entregue') => ({ nf, chegada, situacao })
+type Nf = { nf: string; chegada: string | null; situacao: string; ordemRota?: OrdemDaNf }
+type Romaneio = { calculadoEm: string; marca?: string; placas: { placa?: string; nfs: Nf[]; ordemRota?: ResumoOrdem }[] }
+
+const nf = (nf: string, chegada: string | null, situacao = 'entregue'): Nf => ({ nf, chegada, situacao })
 const plano = (nf: string, ordem: number, romaneio = 'R1') => ({ nf, romaneio, ordem, previsaoInicio: `12/11/2026 0${ordem}:00:00` })
 
 describe('naOrdemIndices', () => {
@@ -15,7 +18,7 @@ describe('naOrdemIndices', () => {
 })
 
 describe('aplicarOrdemRota', () => {
-  const r = {
+  const r: Romaneio = {
     calculadoEm: 'c1',
     placas: [
       { placa: 'AAA1A11', nfs: [nf('1', '08:00'), nf('2', '10:00'), nf('3', '09:00'), nf('4', '11:00'), nf('5', null, 'nao_foi')] },
@@ -40,17 +43,17 @@ describe('aplicarOrdemRota', () => {
   })
 
   it('cada romaneio (viagem) é contado separado', () => {
-    const r2 = { calculadoEm: 'c', placas: [{ nfs: [nf('1', '08:00'), nf('2', '09:00'), nf('3', '10:00'), nf('4', '11:00')] }] }
+    const r2: Romaneio = { calculadoEm: 'c', placas: [{ nfs: [nf('1', '08:00'), nf('2', '09:00'), nf('3', '10:00'), nf('4', '11:00')] }] }
     const o = aplicarOrdemRota(r2, [plano('1', 1, 'A'), plano('2', 2, 'A'), plano('3', 1, 'B'), plano('4', 2, 'B')])
     expect(o.placas[0].ordemRota).toEqual({ entregas: 4, naOrdem: 4, pct: 100 })
   })
 
   it('puladas: pendentes no meio do trecho já entregue (aviso na hora)', () => {
-    const r3 = { calculadoEm: 'c', placas: [{ nfs: [nf('1', '08:00'), nf('2', '08:30'), nf('6', '09:00'), nf('3', null, 'pendente'), nf('4', null, 'pendente'), nf('5', null, 'pendente'), nf('7', null, 'pendente')] }] }
+    const r3: Romaneio = { calculadoEm: 'c', placas: [{ nfs: [nf('1', '08:00'), nf('2', '08:30'), nf('6', '09:00'), nf('3', null, 'pendente'), nf('4', null, 'pendente'), nf('5', null, 'pendente'), nf('7', null, 'pendente')] }] }
     const pl = ['1', '2', '3', '4', '5', '6', '7'].map((x, i) => plano(x, i + 1))
     expect(aplicarOrdemRota(r3, pl).placas[0].ordemRota).toMatchObject({ pulados: 3, puladosPos: [3, 4, 5] })
     // de trás pra frente (7, 6, 5 feitas): o resto ainda vem, não é pulo
-    const r4 = { calculadoEm: 'c', placas: [{ nfs: [nf('7', '08:00'), nf('6', '08:30'), nf('5', '09:00'), ...['1', '2', '3', '4'].map(x => nf(x, null, 'pendente'))] }] }
+    const r4: Romaneio = { calculadoEm: 'c', placas: [{ nfs: [nf('7', '08:00'), nf('6', '08:30'), nf('5', '09:00'), ...['1', '2', '3', '4'].map(x => nf(x, null, 'pendente'))] }] }
     expect(aplicarOrdemRota(r4, pl).placas[0].ordemRota!.pulados).toBeUndefined()
   })
 
@@ -67,7 +70,7 @@ describe('viagemInvertida', () => {
     expect(viagemInvertida([3, 2, 1])).toBe(false) // curta demais pra dizer
   })
   it('vai pro resumo da placa', () => {
-    const r = { calculadoEm: 'c', placas: [{ nfs: ['1', '2', '3', '4'].map((nf, i) => ({ nf, chegada: `${String(8 + i).padStart(2, '0')}:00`, situacao: 'entregue' })) }] }
+    const r: Romaneio = { calculadoEm: 'c', placas: [{ nfs: ['1', '2', '3', '4'].map((nf, i) => ({ nf, chegada: `${String(8 + i).padStart(2, '0')}:00`, situacao: 'entregue' })) }] }
     const o = aplicarOrdemRota(r, ['4', '3', '2', '1'].map((nf, i) => ({ nf, romaneio: 'R', ordem: i + 1, previsaoInicio: null })))
     expect(o.placas[0].ordemRota).toEqual({ entregas: 4, naOrdem: 1, pct: 25, invertidas: 1 })
   })

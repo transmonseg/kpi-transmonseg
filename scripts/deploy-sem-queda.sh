@@ -12,6 +12,10 @@ APP=/srv/kpi-transmonseg
 LOG=/tmp/kpi-build.log
 cd "$APP"
 git pull -q --ff-only
+# 01/12: trava antes do build. Erro de tipo ou teste vermelho nao sobe
+# (o 23:26 de operacao chegou ao cliente sem nenhuma checagem no caminho).
+if ! npx tsc --noEmit -p tsconfig.json > "$LOG" 2>&1; then echo "TIPOS COM ERRO -- nada subiu (ver $LOG)"; exit 1; fi
+if ! nice -n 10 npx vitest run >> "$LOG" 2>&1; then echo "TESTE FALHOU -- nada subiu (ver $LOG)"; exit 1; fi
 rm -rf .next-build
 if ! NEXT_DIST_DIR=.next-build npm run build > "$LOG" 2>&1; then echo "BUILD FALHOU -- producao intacta (ver $LOG)"; rm -rf .next-build; exit 1; fi
 rm -rf .next-anterior

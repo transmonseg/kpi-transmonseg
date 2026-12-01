@@ -41,7 +41,7 @@ describe('gerador-xlsx', () => {
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23')
 
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
 
     const ws = wb.worksheets[0]
     expect(ws.name).toBe('KPI 2026-08-23')
@@ -68,7 +68,7 @@ describe('gerador-xlsx', () => {
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23')
 
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
 
     const ws = wb.worksheets[0]
     const dataRow = ws.getRow(LINHA_PRIMEIRO_DADO)
@@ -109,7 +109,7 @@ describe('gerador-xlsx', () => {
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23')
 
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
 
     const ws = wb.worksheets[0]
     const dataRow = ws.getRow(LINHA_PRIMEIRO_DADO)
@@ -135,7 +135,7 @@ describe('gerador-xlsx', () => {
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23')
 
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
 
     const ws = wb.worksheets[0]
     const dataRow = ws.getRow(LINHA_PRIMEIRO_DADO)
@@ -152,7 +152,7 @@ describe('gerador-xlsx', () => {
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23')
 
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
 
     const ws = wb.worksheets[0]
     const dataRow = ws.getRow(LINHA_PRIMEIRO_DADO)
@@ -168,7 +168,7 @@ describe('gerador-xlsx', () => {
     ]
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23')
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const values = (wb.worksheets[0].getRow(LINHA_PRIMEIRO_DADO).values as unknown[]).slice(1)
     expect(values[14]).toBe('')
   })
@@ -180,7 +180,7 @@ describe('gerador-xlsx', () => {
     ]
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23')
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
 
     const ws = wb.worksheets[0]
     expect(ws.autoFilter).toBe('A2:P4') // header linha 2, 2 linhas de dado (linha 3 e 4), 16 colunas (A..P, sem STATUS)
@@ -189,7 +189,7 @@ describe('gerador-xlsx', () => {
   it('sem avisos e sem placa nenhuma: nao cria abas extra', async () => {
     const buffer = await gerarKpiRomaneioXlsx([], '2026-08-23', [])
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     expect(wb.worksheets.map(w => w.name)).toEqual(['KPI 2026-08-23'])
   })
 
@@ -197,7 +197,7 @@ describe('gerador-xlsx', () => {
     const avisos: AvisoDescasamento[] = [{ carga: '—', placa: '—', motivo: 'geocode_parcial', enderecosParciais: 37 }]
     const buffer = await gerarKpiRomaneioXlsx([], '2026-08-23', avisos)
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const row1 = (wb.getWorksheet('Avisos')!.getRow(2).values as unknown[]).slice(1)
     expect(row1).toEqual(['—', '—', 'Geocode parcial: 37 endereços sem a busca completa (banco sobrecarregado) — gere novamente'])
   })
@@ -207,7 +207,7 @@ describe('gerador-xlsx', () => {
       observacao: 'ENTREGUE - LOCAL DA ENTREGA FORA DO ENDEREÇO DO ROMANEIO (7,3 km, OUTRO BAIRRO) - CORRIGIR CADASTRO' })
     const buffer = await gerarKpiRomaneioXlsx([linhaKpi()], '2026-08-23', [], [d], undefined, undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const avisos = wb.getWorksheet('Avisos')!
     const textos = [2, 3, 4].map(i => String((avisos.getRow(i).values as unknown[])[3] ?? ''))
     expect(textos).toContain('NF NF1 CLIENTE A: entregue a 7,3 km, outro bairro do endereço do romaneio -- corrigir endereço/cadastro do cliente')
@@ -217,7 +217,7 @@ describe('gerador-xlsx', () => {
     const avisos: AvisoDescasamento[] = [{ carga: '—', placa: '—', motivo: 'consulta_posicoes_suspeita', semSinal: 20, totalPlacas: 40 }]
     const buffer = await gerarKpiRomaneioXlsx([], '2026-08-23', avisos)
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const row1 = (wb.getWorksheet('Avisos')!.getRow(2).values as unknown[]).slice(1)
     expect(row1).toEqual(['—', '—', 'Consulta de posições suspeita: 20 de 40 placas sem sinal — não concluído'])
   })
@@ -229,7 +229,7 @@ describe('gerador-xlsx', () => {
     ]
     const buffer = await gerarKpiRomaneioXlsx([], '2026-08-23', avisos)
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
 
     expect(wb.worksheets.map(w => w.name)).toEqual(['KPI 2026-08-23', 'Avisos'])
 
@@ -252,7 +252,7 @@ describe('gerador-xlsx', () => {
       ]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23')
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
 
       expect(wb.worksheets.map(w => w.name)).toEqual(['KPI 2026-08-23', 'ABC1234', 'DEF5678'])
     })
@@ -266,7 +266,7 @@ describe('gerador-xlsx', () => {
       ]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23')
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
 
       const wsPlaca = wb.getWorksheet('ABC1234')!
       expect(wsPlaca.getCell(1, 1).value).toContain('RELATÓRIO KPI - NUTRY MAX - PLACA ABC1234')
@@ -296,7 +296,7 @@ describe('gerador-xlsx', () => {
       ]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe)
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.getWorksheet('ABC1234')!
 
       const linha1 = (wsPlaca.getRow(4).values as unknown[]).slice(1)
@@ -327,7 +327,7 @@ describe('gerador-xlsx', () => {
       const linhas: LinhaKpiRomaneio[] = [linhaKpi({ carga: 'C001', placa: 'ABC1234' })]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], [])
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.getWorksheet('ABC1234')!
       expect(wsPlaca.rowCount).toBe(3) // título + resumo + header, zero linha de dado
     })
@@ -337,7 +337,7 @@ describe('gerador-xlsx', () => {
       const detalhe: LinhaDetalheEntrega[] = [detalheFixture()]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe)
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.getWorksheet('ABC1234')!
       expect(wsPlaca.autoFilter).toBe('A3:H4') // header linha 3, 1 linha de dado, 8 colunas (A..H -- sem resolução manual no dia, RESOLUÇÃO OPERAÇÃO/RESPONSÁVEL não existem)
     })
@@ -348,7 +348,7 @@ describe('gerador-xlsx', () => {
       const linhas: LinhaKpiRomaneio[] = [linhaKpi({ carga: 'PAO-9', placa: '' })]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23')
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
 
       expect(wb.worksheets.map(w => w.name)).toEqual(['KPI 2026-08-23', 'SEM PLACA'])
     })
@@ -361,7 +361,7 @@ describe('gerador-xlsx', () => {
       ]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23')
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
 
       // Uma única aba "SEM PLACA" pras 3 cargas -- não uma por carga (não
       // teriam nome de aba distinto pra usar) e não crasha o addWorksheet.
@@ -385,7 +385,7 @@ describe('gerador-xlsx', () => {
       ]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe)
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.getWorksheet('SEM PLACA')!
 
       const resumo = wsPlaca.getCell(2, 1).value as string
@@ -408,7 +408,7 @@ describe('gerador-xlsx', () => {
       ]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23')
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.getWorksheet('SEM PLACA')!
 
       const resumo = wsPlaca.getCell(2, 1).value as string
@@ -422,7 +422,7 @@ describe('gerador-xlsx', () => {
       const linhas: LinhaKpiRomaneio[] = [linhaKpi({ carga: 'C001', placa: 'ABC1234', temRastreador: false })]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23')
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const values = (wb.worksheets[0].getRow(LINHA_PRIMEIRO_DADO).values as unknown[]).slice(1)
 
       expect(values[12]).toBe('SEM CADASTRO') // SAÍDA CD
@@ -433,7 +433,7 @@ describe('gerador-xlsx', () => {
       const linhas: LinhaKpiRomaneio[] = [linhaKpi({ carga: 'C001', placa: 'ABC1234', temRastreador: true })]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-25', [], [], '2026-08-25')
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const values = (wb.worksheets[0].getRow(LINHA_PRIMEIRO_DADO).values as unknown[]).slice(1)
 
       expect(values[12]).toBe('EM ROTA') // SAÍDA CD
@@ -463,7 +463,7 @@ describe('gerador-xlsx', () => {
       const linhas: LinhaKpiRomaneio[] = [linhaKpi({ carga: 'C001', placa: 'ABC1234', temRastreador: true })]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], [], '2026-08-25')
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const values = (wb.worksheets[0].getRow(LINHA_PRIMEIRO_DADO).values as unknown[]).slice(1)
 
       expect(values[12]).toBe('') // SAÍDA CD
@@ -485,7 +485,7 @@ describe('gerador-xlsx', () => {
       })]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-25', [], detalhe, '2026-08-25')
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.getWorksheet('ABC1234')!
       const values = (wsPlaca.getRow(4).values as unknown[]).slice(1)
 
@@ -501,7 +501,7 @@ describe('gerador-xlsx', () => {
       })]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-25', [], detalhe, '2026-08-25')
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.getWorksheet('ABC1234')!
       const values = (wsPlaca.getRow(4).values as unknown[]).slice(1)
 
@@ -514,7 +514,7 @@ describe('gerador-xlsx', () => {
       const detalhe: LinhaDetalheEntrega[] = [detalheFixture({ temRastreador: false, saidaCd: null, chegadaCd: null })]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe)
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.getWorksheet('ABC1234')!
       const values = (wsPlaca.getRow(4).values as unknown[]).slice(1)
 
@@ -527,7 +527,7 @@ describe('gerador-xlsx', () => {
       const detalhe: LinhaDetalheEntrega[] = [detalheFixture({ temRastreador: false, status: 'confirmado_unitrac' })]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe)
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.getWorksheet('ABC1234')!
       const values = (wsPlaca.getRow(4).values as unknown[]).slice(1)
 
@@ -543,7 +543,7 @@ describe('gerador-xlsx', () => {
       ]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe)
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.getWorksheet('ABC1234')!
       const values = (wsPlaca.getRow(4).values as unknown[]).slice(1)
 
@@ -565,7 +565,7 @@ describe('gerador-xlsx', () => {
 
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const ws = wb.worksheets[0]
       const resumoTexto = ws.getRow(ws.rowCount).getCell(1).value as string
 
@@ -588,7 +588,7 @@ describe('gerador-xlsx', () => {
       const detalhe = [...confirmadas, pend, ...naoSaiu, semRastr]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const ws = wb.worksheets[0]
       const t = ws.getRow(ws.rowCount).getCell(1).value as string
       expect(t).toContain('80,0% (4 de 5 NFs; 2 que não saíram da base fora da conta; 1 sem rastreador contadas como corretas)')
@@ -609,7 +609,7 @@ describe('gerador-xlsx', () => {
       ]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const ws = wb.worksheets[0]
       const t = ws.getRow(ws.rowCount).getCell(1).value as string
       expect(t).toContain('100,0% (1 de 1 NFs;')
@@ -623,7 +623,7 @@ describe('gerador-xlsx', () => {
 
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const ws = wb.worksheets[0]
       const resumoTexto = ws.getRow(ws.rowCount).getCell(1).value as string
 
@@ -640,7 +640,7 @@ describe('gerador-xlsx', () => {
       const linhas: LinhaKpiRomaneio[] = [linhaKpi({ carga: 'C001', placa: 'ABC1234' })]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], [detalheFixture()])
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.getWorksheet('ABC1234')!
       const headerValues = (wsPlaca.getRow(3).values as unknown[]).slice(1)
       expect(headerValues).toHaveLength(8)
@@ -658,7 +658,7 @@ describe('gerador-xlsx', () => {
       const detalhe = [detalheFixture({ resolucaoManual: 'entregue', responsavelResolucao: 'ANA' })]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe)
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.getWorksheet('ABC1234')!
       const headerValues = (wsPlaca.getRow(3).values as unknown[]).slice(1)
       expect(headerValues).toHaveLength(10)
@@ -676,7 +676,7 @@ describe('gerador-xlsx', () => {
       ]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe)
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsOutraPlaca = wb.getWorksheet('DEF5678')!
       const headerValues = (wsOutraPlaca.getRow(3).values as unknown[]).slice(1)
       expect(headerValues).toEqual([...COLUNAS_DETALHE_PLACA, ...COLUNAS_RESOLUCAO])
@@ -694,7 +694,7 @@ describe('gerador-xlsx', () => {
       ]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe)
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.getWorksheet('ABC1234')!
       const linha1 = (wsPlaca.getRow(4).values as unknown[]).slice(1)
       expect(linha1[7]).toBe('ENTREGUE') // STATUS intacto
@@ -710,7 +710,7 @@ describe('gerador-xlsx', () => {
       })]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.getWorksheet('RQU5J45')!
       const linha1 = (wsPlaca.getRow(4).values as unknown[]).slice(1)
       expect(linha1[7]).toBe('SEM CONFIRMAÇÃO') // automático original preservado
@@ -728,7 +728,7 @@ describe('gerador-xlsx', () => {
       ]
       const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const ws = wb.worksheets[0]
       const resumoTexto = ws.getRow(ws.rowCount).getCell(1).value as string
 
@@ -759,7 +759,7 @@ describe('gerador-xlsx', () => {
         ]
         const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
         const wb = new ExcelJS.Workbook()
-        await wb.xlsx.load(buffer)
+        await wb.xlsx.load(buffer as unknown as ArrayBuffer)
         const ws = wb.worksheets[0]
         const resumoTexto = ws.getRow(ws.rowCount).getCell(1).value as string
 
@@ -783,7 +783,7 @@ describe('gerador-xlsx', () => {
         ]
         const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
         const wb = new ExcelJS.Workbook()
-        await wb.xlsx.load(buffer)
+        await wb.xlsx.load(buffer as unknown as ArrayBuffer)
         const ws = wb.worksheets[0]
         const resumoTexto = ws.getRow(ws.rowCount).getCell(1).value as string
 
@@ -804,7 +804,7 @@ describe('gerador-xlsx', () => {
         ]
         const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
         const wb = new ExcelJS.Workbook()
-        await wb.xlsx.load(buffer)
+        await wb.xlsx.load(buffer as unknown as ArrayBuffer)
         const ws = wb.worksheets[0]
         const resumoTexto = ws.getRow(ws.rowCount).getCell(1).value as string
 
@@ -822,7 +822,7 @@ describe('gerador-xlsx', () => {
         ]
         const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
         const wb = new ExcelJS.Workbook()
-        await wb.xlsx.load(buffer)
+        await wb.xlsx.load(buffer as unknown as ArrayBuffer)
         const ws = wb.worksheets[0]
         const resumoTexto = ws.getRow(ws.rowCount).getCell(1).value as string
 
@@ -847,7 +847,7 @@ describe('gerador-xlsx', () => {
         ]
         const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
         const wb = new ExcelJS.Workbook()
-        await wb.xlsx.load(buffer)
+        await wb.xlsx.load(buffer as unknown as ArrayBuffer)
         const ws = wb.worksheets[0]
         const resumoTexto = ws.getRow(ws.rowCount).getCell(1).value as string
 
@@ -863,7 +863,7 @@ describe('gerador-xlsx', () => {
   describe('resumo de confirmacao -- opt-in e regras finais (revisao final 24/09, itens 1, 2 e 4)', () => {
     async function textosDaAbaPrincipal(buffer: Buffer): Promise<string[]> {
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const ws = wb.worksheets[0]
       const out: string[] = []
       ws.eachRow(r => r.eachCell(c => { if (typeof c.value === 'string') out.push(c.value) }))
@@ -872,7 +872,7 @@ describe('gerador-xlsx', () => {
     async function resumo(detalhe: LinhaDetalheEntrega[]): Promise<string> {
       const buffer = await gerarKpiRomaneioXlsx([linhaKpi()], '2026-08-23', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const ws = wb.worksheets[0]
       return ws.getRow(ws.rowCount).getCell(1).value as string
     }
@@ -912,7 +912,7 @@ describe('gerador-xlsx', () => {
       async function titulo(data: string, hoje: string, d: LinhaDetalheEntrega[], resumoConfirmacao = true): Promise<string> {
         const buffer = await gerarKpiRomaneioXlsx([linhaKpi()], data, [], d, hoje, undefined, { resumoConfirmacao })
         const wb = new ExcelJS.Workbook()
-        await wb.xlsx.load(buffer)
+        await wb.xlsx.load(buffer as unknown as ArrayBuffer)
         return wb.worksheets[0].getCell(1, 1).value as string
       }
       it('hoje, com NFs aguardando: titulo avisa PARCIAL com X de Y', async () => {
@@ -1026,7 +1026,7 @@ describe('gerador-xlsx', () => {
       ]
       const buffer = await gerarKpiRomaneioXlsx([linhaKpi()], '2026-08-23', [], detalhe, '2026-09-26', undefined, { resumoConfirmacao: true })
       const wb = new ExcelJS.Workbook()
-      await wb.xlsx.load(buffer)
+      await wb.xlsx.load(buffer as unknown as ArrayBuffer)
       const wsPlaca = wb.worksheets[1]
       const valores = (wsPlaca.getRow(4).values as unknown[]).slice(1)
       expect(valores[4]).toBe('10:00')
@@ -1072,7 +1072,7 @@ describe('gerador-xlsx -- rodizio sem coluna dedicada (ajuste 26/09: PLACA EXECU
     ]
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const wsPlaca = wb.getWorksheet('ABC1234')!
     const header = (wsPlaca.getRow(3).values as unknown[]).slice(1)
     expect(header).toEqual([...COLUNAS_DETALHE_PLACA])
@@ -1100,7 +1100,7 @@ describe('gerador-xlsx -- rodizio sem coluna dedicada (ajuste 26/09: PLACA EXECU
     ]
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-10-01', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const resumoTexto = String(wb.worksheets[0].getCell(4, 1).value)
     expect(resumoTexto).toContain('TAXA DE CONFIRMAÇÃO: 100,0% (1 de 1 NFs; 2 de placa da escala divergente fora da conta; 0 sem rastreador contadas como corretas)')
     expect(resumoTexto).toContain('NFs com placa da escala divergente: 2 (fora da conta)')
@@ -1116,7 +1116,7 @@ describe('gerador-xlsx -- rodizio sem coluna dedicada (ajuste 26/09: PLACA EXECU
     ]
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-10-02', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const ws = wb.getWorksheet('Avisos')!
     const textos = [2, 3, 4].map(r => (ws.getRow(r).values as unknown[]).slice(1).join(' | '))
     expect(textos).toEqual([
@@ -1134,7 +1134,7 @@ describe('gerador-xlsx -- rodizio sem coluna dedicada (ajuste 26/09: PLACA EXECU
     ]
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-10-02', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const ws = wb.getWorksheet('Auditoria')!
     expect((ws.getRow(1).values as unknown[]).slice(1)).toEqual(['CARGA', 'PLACA', 'NF', 'CLIENTE', 'STATUS ORIGINAL (KPI)', 'REGRA / EVIDÊNCIA', 'DISTÂNCIA DA PARADA (m)', 'TEMPO PARADO', 'STATUS FINAL (APÓS CONFERÊNCIA)'])
     expect(ws.rowCount).toBe(3)
@@ -1151,7 +1151,7 @@ describe('gerador-xlsx -- rodizio sem coluna dedicada (ajuste 26/09: PLACA EXECU
     ]
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe, undefined, undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const resumoTexto = String(wb.worksheets[0].getCell(4, 1).value)
     expect(resumoTexto).toContain('TAXA APÓS CONFERÊNCIA DA OPERAÇÃO: 50,0% (1 de 2 NFs; 0 fora da conta)')
     expect(resumoTexto).toContain('ENTREGUE: 1 / PENDENTE DE AUDITORIA: 0 / NÃO ENTREGUE CONFIRMADO: 1')
@@ -1162,7 +1162,7 @@ describe('gerador-xlsx -- rodizio sem coluna dedicada (ajuste 26/09: PLACA EXECU
     const detalhe: LinhaDetalheEntrega[] = [detalheFixture({ nf: 'NF1' })]
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe, undefined, 'RIO QUALITY')
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const wsPlaca = wb.getWorksheet('ABC1234')!
     const header = (wsPlaca.getRow(3).values as unknown[]).slice(1)
     expect(header).toEqual([...COLUNAS_DETALHE_PLACA])
@@ -1180,7 +1180,7 @@ describe('gerador-xlsx -- STATUS de NF confirmada sempre comeca com ENTREGUE (bu
     const linhas = [linhaKpi({ carga: 'C001', placa: 'ABC1234' })]
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-08-23', [], detalhe)
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const wsPlaca = wb.getWorksheet('ABC1234')!
     return (wsPlaca.getRow(4).values as unknown[]).slice(1)[7] as string
   }
@@ -1248,7 +1248,7 @@ describe('consistencia resumo x detalhe: SEM RASTREADOR (29/09)', () => {
     const { linhas, detalhe } = montar()
     const buffer = await gerarKpiRomaneioXlsx(linhas, HOJE, [], detalhe, HOJE, undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const ws = wb.worksheets[0]
     const idxSaida = COLUNAS_KPI_ROMANEIO.indexOf('SAÍDA CD') + 1
     const idxChegada = COLUNAS_KPI_ROMANEIO.indexOf('CHEGADA CD') + 1
@@ -1279,7 +1279,7 @@ describe('consistencia resumo x detalhe: SEM RASTREADOR (29/09)', () => {
     const { linhas, detalhe } = montar()
     const buffer = await gerarKpiRomaneioXlsx(linhas, HOJE, [], detalhe, HOJE, undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const cab = wb.getWorksheet('RQO9H37')!.getRow(2).getCell(1).value as string
     expect(cab).toContain('SAÍDA CD: SEM RASTREADOR')
     expect(cab).toContain('CHEGADA CD: SEM RASTREADOR')
@@ -1313,7 +1313,7 @@ describe('consistencia resumo x detalhe: rastreador congelado com NF confirmada 
     const { linhas, detalhe } = montar()
     const buffer = await gerarKpiRomaneioXlsx(linhas, HOJE, [], detalhe, HOJE, undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const ws = wb.worksheets[0]
     const row = ws.getRow(LINHA_PRIMEIRO_DADO)
     expect(row.getCell(COLUNAS_KPI_ROMANEIO.indexOf('SAÍDA CD') + 1).value).toBe('SEM RASTREADOR')
@@ -1345,7 +1345,7 @@ describe('aviso NFs da Escala x Romaneio (Task 2, item 2)', () => {
   it('aba Avisos descreve "Escala 34 × Romaneio 32 (2 NFs a menos no romaneio)"', async () => {
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-09-29', avisos, detalhe, HOJE, undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const row = wb.getWorksheet('Avisos')!.getRow(2)
     expect(row.getCell(3).value).toBe('NFs: Escala 34 × Romaneio 32 (2 NFs a menos no romaneio)')
   })
@@ -1353,7 +1353,7 @@ describe('aviso NFs da Escala x Romaneio (Task 2, item 2)', () => {
   it('linha de totais ganha nota de aviso e a taxa nao muda (1 de 2)', async () => {
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-09-29', avisos, detalhe, HOJE, undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const ws = wb.worksheets[0]
     const totais = ws.getRow(ws.rowCount).getCell(1).value as string
     expect(totais).toContain('50,0% (1 de 2 NFs')
@@ -1384,7 +1384,7 @@ describe('carga sem placa fora do "NFs sem rastreador" (Task 2, item 3)', () => 
   it('rodape: 1 sem rastreador + 2 de carga sem placa, ambos fora da conta; taxa 1 de 2', async () => {
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-09-29', [], detalhe, HOJE, undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const ws = wb.worksheets[0]
     const totais = ws.getRow(ws.rowCount).getCell(1).value as string
     expect(totais).toContain('66,7% (2 de 3 NFs; 2 de carga sem placa fora da conta; 1 sem rastreador contadas como corretas)')
@@ -1395,7 +1395,7 @@ describe('carga sem placa fora do "NFs sem rastreador" (Task 2, item 3)', () => 
   it('STATUS das NFs da carga sem placa diz CARGA SEM PLACA (nunca SEM RASTREADOR)', async () => {
     const buffer = await gerarKpiRomaneioXlsx(linhas, '2026-09-29', [], detalhe, HOJE, undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     const vals = wb.getWorksheet('SEM PLACA')!.getSheetValues().slice(4) as unknown[][]
     const status = vals.filter(Array.isArray).map(v => String(v[8]))
     expect(status).toEqual(['CARGA SEM PLACA - NÃO CONTABILIZADO', 'CARGA SEM PLACA - NÃO CONTABILIZADO'])
@@ -1445,7 +1445,7 @@ describe('F1-09 (KN-10): planilha que fecha com a propria taxa (caso 22/10)', ()
   const gerar = async (d = DATA, det = detalhe, hoje = '2026-10-23') => {
     const buffer = await gerarKpiRomaneioXlsx(linhas, d, [], det, hoje, undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     return { buffer, wb }
   }
   const colunas = (ws: ExcelJS.Worksheet, titulo: string) => {
@@ -1533,7 +1533,7 @@ describe('D-03/D-04: placa fora da frota, provisoria e ficticia', () => {
   const gerar = async (det = detalhe) => {
     const buffer = await gerarKpiRomaneioXlsx(linhas, DATA, [], det, '2026-10-23', undefined, { resumoConfirmacao: true })
     const wb = new ExcelJS.Workbook()
-    await wb.xlsx.load(buffer)
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer)
     return { buffer, wb }
   }
   const statusDa = (wb: ExcelJS.Workbook, placa: string, i = 0) => String((wb.getWorksheet(placa)!.getSheetValues()[4 + i] as unknown[])[8])
