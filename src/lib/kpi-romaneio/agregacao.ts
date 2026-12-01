@@ -959,8 +959,13 @@ function pontoConfirmado(linha: LinhaGeocodificada, geo: { lat: number; lng: num
   // 01/12 (RQU3B36/2506309, ESTRADA AGUA QUENTE, S/N): a correcao manual
   // fica gravada pela CHAVE do endereco, e endereco sem numero e' a mesma
   // chave pra todo cliente da rua -- o ponto de um vale pro outro (2,9 km de
-  // erro). Ali o ponto manual segue sendo usado, mas nao e' prova.
-  if (linha.geoVerificadoManual && !enderecoSemNumero(linha.endereco)) return true
+  // erro). Ali o ponto manual segue sendo usado, mas nao e' prova. So' a
+  // fonte 'verificacao_manual' (gravada pela chave do endereco): o local
+  // corrigido por CLIENTE (locais-clientes, fonte 'manual') e' do cliente, e o
+  // 'cadastro_unitrac' sem numero segue confirmando -- na medicao 24/11 liberar
+  // esse ultimo credita quiosques da orla (RQU1G17, AV ATLANTICA S/N) por
+  // parada de 7 min a 195 m de um cadastro generico.
+  if (linha.geoVerificadoManual && !(linha.geoFonte === 'verificacao_manual' && enderecoSemNumero(linha.endereco))) return true
   if (linha.pontoCorroborado) return true
   // Numero exato (ou interpolado entre vizinhos) no CNEFE, escolhido pelo
   // CEP/bairro do Censo (auditoria 20/10, GEO-01). Na medicao de 6.711
