@@ -180,6 +180,14 @@ describe('F2-05: alerta interno da Fusion parada (preparado, desligado por padra
     expect(enviar).toHaveBeenCalledWith('fusion-rq', expect.stringContaining('desde 05:00'))
   })
 
+  it('ligado e a DM falha: nao marca como avisado (tenta de novo no proximo tick)', async () => {
+    const { alertarFusionSeParada } = await import('./kpi-ao-vivo-tick')
+    const gravar = vi.fn(async () => true)
+    const r = await alertarFusionSeParada('2026-10-21', { ler: async () => caindo, gravar, enviar: async () => false, agoraMs, ligado: true, log: () => {} })
+    expect(r).toBe('falhou')
+    expect(gravar).not.toHaveBeenCalled()
+  })
+
   it('padrao le a env: sem KPI_ALERTA_FUSION_DM fica desligado', async () => {
     const { alertaFusionLigado } = await import('./kpi-ao-vivo-tick')
     expect(alertaFusionLigado({})).toBe(false)

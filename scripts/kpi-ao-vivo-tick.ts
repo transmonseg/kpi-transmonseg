@@ -106,7 +106,8 @@ export function enviarAlertaDm(chave: string, texto: string): Promise<boolean> {
 type DepsAlertaFusion = {
   ler: (data: string) => Promise<StatusFusion | null>
   gravar: (data: string, s: StatusFusion) => Promise<boolean>
-  enviar: (chave: string, texto: string) => Promise<void>
+  /** true = a DM saiu. */
+  enviar: (chave: string, texto: string) => Promise<boolean | void>
   agoraMs: number
   ligado: boolean
   log: (m: string) => void
@@ -117,16 +118,21 @@ type DepsAlertaFusion = {
 export async function alertarFusionSeParada(data: string, deps: DepsAlertaFusion = {
   ler: d => lerStatusFusion(d), gravar: (d, st) => gravarStatusFusion(d, st), enviar: enviarAlertaDm,
   agoraMs: Date.now(), ligado: alertaFusionLigado(), log,
-}): Promise<'nada' | 'desligado' | 'enviado'> {
+}): Promise<'nada' | 'desligado' | 'enviado' | 'falhou'> {
   const status = await deps.ler(data)
   const texto = decidirAlertaFusion(status, deps.agoraMs)
   if (!status || !texto) return 'nada'
-  await deps.gravar(data, marcarAlertaFusion(status, new Date(deps.agoraMs).toISOString()))
+  const marcar = () => deps.gravar(data, marcarAlertaFusion(status, new Date(deps.agoraMs).toISOString()))
   if (!deps.ligado) {
+    await marcar()
     deps.log(`alerta Fusion preparado, envio desligado (KPI_ALERTA_FUSION_DM): ${texto}`)
     return 'desligado'
   }
-  await deps.enviar('fusion-rq', texto)
+  // 01/12: 30/11 a DM falhou (WhatsApp devolveu erro) e a queda ja' estava
+  // marcada como avisada -- ninguem soube. So' marca quando a DM saiu; senao
+  // tenta de novo no proximo tick.
+  if ((await deps.enviar('fusion-rq', texto)) === false) return 'falhou'
+  await marcar()
   return 'enviado'
 }
 
