@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { intervalo, intervaloAnterior, agregar, tomDoCliente } from './calculos'
+import { intervalo, intervaloAnterior, agregar, tomDoCliente, kmPorDia } from './calculos'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { DiaKpi } from '@/lib/kpi-romaneio/dashboard-kpis'
@@ -50,6 +50,16 @@ describe('dashboard por cliente: calculos', () => {
     const p = a.placas.find(x => x.placa === 'RQQ5B81')!
     expect(p.km).toBeNull()
     expect(p.porDia[0].km).toBeNull()
+  })
+
+  it('KM/dia na semana: media dos dias com km, nao a soma', () => {
+    const a = agregar([
+      dia('2026-11-24', { taxa: 100, entregues: 10, nfsNaConta: 10, cargas: [carga('AAA', 10, 10, 100, 300, 5)] }),
+      dia('2026-11-25', { taxa: 100, entregues: 10, nfsNaConta: 10, cargas: [carga('AAA', 10, 10, 120, 300, 5)] }),
+    ])
+    const p = a.placas[0]
+    expect(p.km).toBe(220)
+    expect(kmPorDia(p)).toBe(110)
   })
 
   it('km e operacao da placa repetidos nas 2 cargas do dia contam 1x (RQO1B27 26/11: 248 km, nao 496)', () => {

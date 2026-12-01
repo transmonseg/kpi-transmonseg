@@ -17,6 +17,13 @@ export function kmDaCarga(c: { km?: number | null; nfPlanejado?: number | null; 
   return c.km
 }
 
+/** 01/12 (gestor): na semana/mês a coluna KM somava os dias e a placa
+ *  "rodava 500 km numa rota". Média por dia com km. */
+export function kmPorDia(p: { porDia: { km: number | null }[] }): number | null {
+  const ks = p.porDia.map(x => x.km).filter((k): k is number => k != null)
+  return ks.length ? ks.reduce((a, b) => a + b, 0) / ks.length : null
+}
+
 export function kmDoDia(cargas: { placa?: string | null; km?: number | null }[]): number {
   const vistas = new Set<string>()
   let km = 0

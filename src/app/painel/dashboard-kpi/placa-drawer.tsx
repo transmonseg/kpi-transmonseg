@@ -7,7 +7,7 @@ import type { ClienteDash, DiaKpi } from '@/lib/kpi-romaneio/dashboard-kpis'
 import type { NfResumo } from '@/lib/kpi-romaneio/resumo-dashboard'
 import { OrdemDaPlaca } from './ordem-rota-dash'
 import type { ViagemDash } from '@/lib/kpi-romaneio/relatorio-ordem-rota'
-import { dataCurta, dataLonga, fmtDur, fmtInt, fmtKm, fmtPct, tomDoCliente, COR_TOM, type PlacaAgg } from './calculos'
+import { dataCurta, dataLonga, fmtDur, fmtInt, fmtKm, fmtPct, kmPorDia, tomDoCliente, COR_TOM, type PlacaAgg } from './calculos'
 
 // Detalhe de uma placa: resumo do período, dia a dia e NF por NF do dia
 // escolhido (busca o detalhe só quando abre).
@@ -73,7 +73,7 @@ export function PlacaDrawer({ cliente, placa, dias, onFechar, ordem = [], sufixo
           <div className="mt-5 grid grid-cols-4 gap-3">
             <Mini rotulo="Taxa" valor={fmtPct(placa.taxa)} cor={COR_TOM[t]} />
             <Mini rotulo="NFs" valor={`${fmtInt(placa.nfConfirmadas)}/${fmtInt(placa.nfPlanejado - placa.nfForaDaConta)}`} />
-            <Mini rotulo="KM" valor={fmtKm(placa.km)} />
+            <Mini rotulo={placa.porDia.length > 1 ? 'KM/dia' : 'KM'} valor={fmtKm(placa.porDia.length > 1 ? kmPorDia(placa) : placa.km)} />
             <Mini rotulo="Operação" valor={fmtDur(placa.operacaoMedia)} />
           </div>
         </div>

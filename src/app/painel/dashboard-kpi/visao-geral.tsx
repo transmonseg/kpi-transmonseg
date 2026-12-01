@@ -9,7 +9,7 @@ import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { LinhaTaxa, Colunas } from './graficos'
 import type { ClienteDash, DiaKpi } from '@/lib/kpi-romaneio/dashboard-kpis'
 import {
-  agregar, intervalo, intervaloAnterior, somarDias, hoje, dataCurta, dataLonga,
+  agregar, kmPorDia, intervalo, intervaloAnterior, somarDias, hoje, dataCurta, dataLonga,
   fmtPct, fmtInt, fmtKm, fmtDur, tom, COR_TOM, agregarPor, pioresRecorrentes, type Periodo, type Agregado, type PlacaAgg,
 } from './calculos'
 import { SeletorVisao, PioresRecorrentes, TabelaGrupos, type Visao } from './grupos'
@@ -448,7 +448,7 @@ function TabelaPlacas({ placas, umDia, meta, onPlaca, ordem: ordemRota }: { plac
         case 'placa': return p.placa
         case 'taxa': return p.taxa ?? -1
         case 'nfs': return p.nfPlanejado
-        case 'km': return p.km ?? -1
+        case 'km': return (umDia ? p.km : kmPorDia(p)) ?? -1
         case 'operacao': return p.operacaoMedia ?? -1
         case 'porEntrega': return p.porEntregaMedia ?? -1
         case 'dias': return p.dias
@@ -460,7 +460,7 @@ function TabelaPlacas({ placas, umDia, meta, onPlaca, ordem: ordemRota }: { plac
       const r = typeof x === 'string' ? x.localeCompare(y as string) : (x as number) - (y as number)
       return ordem.desc ? -r : r
     })
-  }, [comNota, busca, ordem, ordemPorPlaca])
+  }, [comNota, busca, ordem, ordemPorPlaca, umDia])
 
   const th = (col: Col, rotulo: string, dir = false) => (
     <th className={`whitespace-nowrap px-4 py-2.5 font-medium ${dir ? 'text-right' : 'text-left'}`}>
@@ -488,7 +488,7 @@ function TabelaPlacas({ placas, umDia, meta, onPlaca, ordem: ordemRota }: { plac
               {ordemPorPlaca && th('ordem', 'Na ordem da rota')}
               {th('nfs', 'NFs', true)}
               {!umDia && th('dias', 'Dias', true)}
-              {th('km', 'KM', true)}
+              {th('km', umDia ? 'KM' : 'KM/dia', true)}
               {th('operacao', 'Operação', true)}
               {th('porEntrega', 'Por entrega', true)}
               <th className="w-8" />
@@ -528,7 +528,7 @@ function TabelaPlacas({ placas, umDia, meta, onPlaca, ordem: ordemRota }: { plac
                     {fmtInt(p.nfConfirmadas)}<span className="text-[var(--color-fg-subtle)]">/{fmtInt(p.nfPlanejado - p.nfForaDaConta)}</span>
                   </td>
                   {!umDia && <td className="px-4 py-3 text-right tabular-nums">{p.dias}</td>}
-                  <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">{fmtKm(p.km)}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums" title={umDia ? undefined : `${fmtKm(p.km)} no período`}>{fmtKm(umDia ? p.km : kmPorDia(p))}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{fmtDur(p.operacaoMedia)}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{fmtDur(p.porEntregaMedia)}</td>
                   <td className="pr-4 text-[var(--color-fg-subtle)]"><CaretRight size={14} className="transition-transform group-hover:translate-x-0.5" /></td>
