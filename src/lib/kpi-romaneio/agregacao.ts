@@ -852,7 +852,13 @@ const DURACAO_MAX_COMPARTILHADA_VIZINHO_MIN = 60
 export const PREFIXO_OBS_PAROU_COM_VIZINHO = 'PAROU NO ENDEREÇO JUNTO COM OUTRO CLIENTE DA MESMA PLACA'
 const RAIO_PAROU_COM_VIZINHO_M = 100
 const DURACAO_MIN_PAROU_COM_VIZINHO_MIN = 2
-export const PREFIXO_OBS_CADASTRO_DIVERGENTE = 'CADASTRO DO CLIENTE NA UNITRAC DIVERGE DO ENDEREÇO DO ROMANEIO'
+// 01/12 (Erica): o rotulo fala so' do ROMANEIO -- antes citava o cadastro da
+// Unitrac, que nao decide nada aqui (so' indica que o ponto pode estar errado).
+// Dados gravados ate' 01/12 ainda trazem o texto antigo (LEGADO).
+export const PREFIXO_OBS_CADASTRO_DIVERGENTE = 'ENDEREÇO DO ROMANEIO A CONFERIR'
+export const PREFIXO_OBS_CADASTRO_DIVERGENTE_LEGADO = 'CADASTRO DO CLIENTE NA UNITRAC DIVERGE DO ENDEREÇO DO ROMANEIO'
+export const ehObsCadastroDivergente = (s: string | null | undefined) =>
+  !!s && (s.toUpperCase().startsWith(PREFIXO_OBS_CADASTRO_DIVERGENTE) || s.toUpperCase().startsWith(PREFIXO_OBS_CADASTRO_DIVERGENTE_LEGADO))
 // Auditoria 07/10: entregue por parada a >1 km do endereco e fora do bairro/
 // municipio dele. Continua ENTREGUE (o carro volta no mesmo ponto dia apos dia:
 // o cliente fica la', o endereco do romaneio/cadastro e' que esta' errado) --
@@ -1542,7 +1548,7 @@ export function gerarMotivo(d: {
   if (obs?.startsWith('VEÍCULO SEM MOVIMENTO')) return 'Veículo sem movimento no dia — conferir rastreador'
   if (obs?.startsWith('PLACA DA ESCALA NÃO PASSOU')) return 'Placa da escala não passou no cliente — conferir escala'
   if (obs?.startsWith(PREFIXO_OBS_PAROU_COM_VIZINHO)) return 'Caminhão parou no endereço, mas a parada foi atribuída a um cliente vizinho — conferir'
-  if (obs?.startsWith(PREFIXO_OBS_CADASTRO_DIVERGENTE)) return 'Cadastro do cliente na Unitrac diverge do endereço do romaneio — corrigir cadastro'
+  if (ehObsCadastroDivergente(obs)) return 'O carro não parou no ponto do endereço do romaneio — conferir o endereço'
   if (obs?.startsWith(PREFIXO_OBS_PARADA_FORA_DO_ENDERECO)) return 'Entregue num local fora do bairro do endereço do romaneio — corrigir cadastro'
   if (obs?.startsWith('SINAL DO RASTREADOR COM FALHA')) return 'Sinal do rastreador com falha no dia — conferir'
   if (obs?.startsWith('PLACA COM DUAS CARGAS')) return 'Placa com duas cargas em regiões diferentes — conferir programação'
@@ -2928,7 +2934,7 @@ export function montarDetalheEntregas(
       const provaNoEndereco = pontoDoEnderecoConfirmado && paradaPropriaPertoDoPonto(linha, [...(paradasUnitracCruasPropriaPlaca.get(placaNorm) ?? []), ...paradasProprias])
       if (distEndCad != null && pontoDoEnderecoConfirmado && !provaNoEndereco) {
         status = 'pendente'
-        observacao = `${PREFIXO_OBS_CADASTRO_DIVERGENTE} (${(distEndCad / 1000).toFixed(1).replace('.', ',')} km) - PAROU SÓ NO CADASTRO, LONGE DO ENDEREÇO - CONFERIR CADASTRO`
+        observacao = `${PREFIXO_OBS_CADASTRO_DIVERGENTE} - O CARRO PAROU A ${(distEndCad / 1000).toFixed(1).replace('.', ',')} km DELE - CONFERIR`
         chegada = null
         saida = null
         tempoParadaMin = null
@@ -2948,7 +2954,7 @@ export function montarDetalheEntregas(
       if (cad && geoConfiavel && linha.lat != null && linha.lng != null) {
         const dist = haversine(linha.lat, linha.lng, cad.lat, cad.lng)
         if (dist > DIVERGENCIA_CADASTRO_ROMANEIO_M) {
-          observacao = `${PREFIXO_OBS_CADASTRO_DIVERGENTE} (${(dist / 1000).toFixed(1).replace('.', ',')} km) - CONFERIR CADASTRO`
+          observacao = `${PREFIXO_OBS_CADASTRO_DIVERGENTE} - O CARRO NÃO PAROU NO PONTO DELE - CONFERIR`
         }
       }
     }

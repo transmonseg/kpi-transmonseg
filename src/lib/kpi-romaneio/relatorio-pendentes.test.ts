@@ -86,7 +86,7 @@ describe('F1-10: linhasPendentesPorAba', () => {
     const [l] = linhasPendentesPorAba([p], { origem: 'https://kpi.exemplo', data: '2026-10-22', cliente: 'nutrimax' }).afetam
     expect(l.rota).toBe('NOVA FRIBURGO')
     expect(l.motivo).toBe('CADASTRO DO CLIENTE NA UNITRAC DIVERGE DO ROMANEIO (3,4 km) - CONFERIR')
-    expect(l.oQueFazer).toMatch(/cadastro/i)
+    expect(l.oQueFazer).toMatch(/endereço do romaneio/i)
     expect(l.mapa).toBe('https://kpi.exemplo/painel/ao-vivo?placa=AAA1A11&nf=2397193&data=2026-10-22&cliente=nutrimax')
     for (const c of COLUNAS_PENDENTES) expect(l).toHaveProperty(c.chave)
     expect(COLUNAS_PENDENTES.map(c => c.titulo)).toEqual(expect.arrayContaining(['Rota', 'Motivo', 'O que fazer', 'Ver no mapa']))

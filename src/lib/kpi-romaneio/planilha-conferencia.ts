@@ -127,7 +127,7 @@ export function montarPlanilhaConferencia(ExcelJS: typeof ExcelJSNs, d: DadosPla
     ['Passagem no endereço', 'Registro GPS no endereço real ou em distância tecnicamente consistente', 'Corrigir “não esteve na região” quando demonstrado'],
     ['Parada no endereço', 'Trajeto/parada Unitrac e tempo de permanência', 'Marcar parada confirmada; investigar entrega'],
     ['Entrega efetiva', 'Comprovante de entrega (canhoto ou foto) anexado', 'Marcar "Entregue — tenho comprovante" somente se houver prova'],
-    ['Cadastro divergente', 'Endereço romaneio vs. cadastro Unitrac e referência local', 'Marcar "Ponto do cliente errado"; corrigir o ponto'],
+    ['Cadastro divergente', 'O carro não parou no ponto do endereço do romaneio', 'Marcar "Ponto do cliente errado"; corrigir o ponto'],
     ['Sem evidências', 'Registro insuficiente ou passagem sem parada', 'Permanecer pendente de validação'],
   ]) crit.addRow(l).alignment = { wrapText: true, vertical: 'top' }
   return wb

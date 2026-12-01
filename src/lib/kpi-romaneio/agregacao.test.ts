@@ -4328,7 +4328,7 @@ describe('Task 2 (plano 28/09) -- parada curta de outro endereco com parada prop
     })
     const d = detalhe.find(x => x.nf === '2386225')!
     expect(d.status).toBe('pendente')
-    expect(d.observacao).toMatch(/^(PARADA CURTA DE OUTRO ENDEREÇO - NÃO CONFIRMA ESTE CLIENTE - CONFERIR|CADASTRO DO CLIENTE NA UNITRAC DIVERGE)/)
+    expect(d.observacao).toMatch(/^(PARADA CURTA DE OUTRO ENDEREÇO - NÃO CONFIRMA ESTE CLIENTE - CONFERIR|ENDEREÇO DO ROMANEIO A CONFERIR)/)
     expect(d.chegada).toBeNull()
   })
 })
@@ -4353,7 +4353,7 @@ describe('Task 3 (plano 28/09) -- R2 tolera parada fundida da Unitrac e usa para
   it('KPI-03: ponto do endereco confirmado (numero exato) a 9,3 km do cadastro -> pendente CONFERIR CADASTRO', () => {
     const [d] = chamarNutryMax([{ ...nf, geoPrecisao: 'exato' }], { placa, alvos, paradasUnitracCruasPropriaPlaca: new Map([[placa, [crua('fundida', 310, 10)]]]) })
     expect(d.status).toBe('pendente')
-    expect(d.observacao).toMatch(/^CADASTRO DO CLIENTE NA UNITRAC DIVERGE .* CONFERIR CADASTRO$/)
+    expect(d.observacao).toMatch(/^ENDEREÇO DO ROMANEIO A CONFERIR - O CARRO PAROU A 9,3 km DELE - CONFERIR$/)
   })
 
   it('(a) parada Unitrac de 10 min com centro a 310 m do cadastro, sem outro cliente perto -> ENTREGUE', () => {
@@ -4456,7 +4456,7 @@ describe('Fix round 1 (plano 28/09) -- casos reais da medicao 22-26/09', () => {
   it('FP RQQ5B81/2386225 23/09 (equipe: "nao esteve no local"): parada da ponte a 23 m do geocode (cadastro a 4,2 km, nenhuma parada crua) NAO confirma', () => {
     const d = nf('RQQ5B81', '2386225')
     expect(d.status).toBe('pendente')
-    expect(d.observacao).toMatch(/^(PARADA CURTA DE OUTRO ENDEREÇO - NÃO CONFIRMA ESTE CLIENTE - CONFERIR|CADASTRO DO CLIENTE NA UNITRAC DIVERGE)/)
+    expect(d.observacao).toMatch(/^(PARADA CURTA DE OUTRO ENDEREÇO - NÃO CONFIRMA ESTE CLIENTE - CONFERIR|ENDEREÇO DO ROMANEIO A CONFERIR)/)
   })
 
   it('FP RQV9B26/2392758 26/09 (relatorio Unitrac: nunca parou no cliente): parada de 9 min a 326 m do cadastro que a PONTE viu no mesmo lugar (nao e fundida) NAO confirma', () => {
@@ -5229,7 +5229,7 @@ describe('Parada proxima propria -- guardas (ja confirmou outra NF, geo confiave
   // CADASTRO DO CLIENTE ... DIVERGE (continua pendente).
   const conferir = (d: ReturnType<typeof doNf>) => {
     expect(d.status).toBe('pendente')
-    expect([OBS_PROXIMA, 'CADASTRO']).toContain(d.observacao?.startsWith('CADASTRO DO CLIENTE NA UNITRAC DIVERGE') ? 'CADASTRO' : d.observacao)
+    expect([OBS_PROXIMA, 'CADASTRO']).toContain(d.observacao?.startsWith('ENDEREÇO DO ROMANEIO A CONFERIR') ? 'CADASTRO' : d.observacao)
   }
 
   describe('guarda 2: geocode x cadastro divergem >2 km -> so geocode', () => {
@@ -6230,7 +6230,7 @@ describe('cadastro Unitrac divergente do romaneio (auditoria Ana 03/10)', () => 
     const nf = linha('NF1', { endereco: 'ROD BR 356, 1000', lat: -21.2, lng: -41.9, geoConfiavel: true })
     const [d] = chamarNutryMax([nf], { alvos: [alvo('NF1', 0, { pontoLat: -21.2 + 3000 * M_LAT, pontoLng: -41.9 })] })
     expect(d.status).toBe('pendente')
-    expect(d.observacao).toBe('CADASTRO DO CLIENTE NA UNITRAC DIVERGE DO ENDEREÇO DO ROMANEIO (3,0 km) - CONFERIR CADASTRO')
+    expect(d.observacao).toBe('ENDEREÇO DO ROMANEIO A CONFERIR - O CARRO NÃO PAROU NO PONTO DELE - CONFERIR')
   })
 
   it('cadastro perto do geocode (<=1 km) nao muda o rotulo', () => {
@@ -6848,7 +6848,7 @@ describe('KPI-03: parada só no cadastro Unitrac longe do endereço', () => {
   it('ponto do endereço confiável: não confirma, fica pendente "CONFERIR CADASTRO" (na conta)', () => {
     const [d] = chamarNutryMax([nf()], { placa: 'RQU5H30', alvos, visitasPorNf: visitas(), paradasPorOutraPlaca: ponte })
     expect(d.status).toBe('pendente')
-    expect(d.observacao).toMatch(/^CADASTRO DO CLIENTE NA UNITRAC DIVERGE DO ENDEREÇO DO ROMANEIO \(4,\d km\) - .*CONFERIR CADASTRO$/)
+    expect(d.observacao).toMatch(/^ENDEREÇO DO ROMANEIO A CONFERIR - O CARRO PAROU A 4,\d km DELE - CONFERIR$/)
     expect(d.chegada).toBeNull()
   })
 

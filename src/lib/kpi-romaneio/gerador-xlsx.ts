@@ -12,6 +12,10 @@ import { hojeBR } from '@/lib/data-br'
 import { situacaoDaPlaca, STATUS_PLACA_PROVISORIA, STATUS_PLACA_FICTICIA, MOTIVO_PLACA_FORA_DA_FROTA } from './placa-situacao'
 import { LABEL_RESOLUCAO_NF, RESOLUCOES_CONFIRMATORIAS } from './resolucoes-regras'
 
+// Rotulo de 01/12 e o antigo (dados gravados antes), ver PREFIXO_OBS_CADASTRO_DIVERGENTE em agregacao.ts.
+const ehObsCadastroDivergente = (s: string | null | undefined) =>
+  !!s && (s.startsWith('ENDEREÇO DO ROMANEIO A CONFERIR') || s.startsWith('CADASTRO DO CLIENTE NA UNITRAC DIVERGE'))
+
 // STATUS (OK/INCOMPLETO) removido da tela principal (pedido do usuario
 // 25/08: "tira esse status de concluido ou incompleto") -- o campo `status`
 // continua calculado em LinhaKpiRomaneio (agregacao.ts), so nao aparece
@@ -489,9 +493,8 @@ function avisosDeFrota(detalhe: LinhaDetalheEntrega[], trocas: Map<string, Troca
   // Pedido da Ana 03/10: cadastro do cliente divergente do romaneio vira
   // lista pra correcao (uma linha por NF, com o cliente).
   for (const d of detalhe) {
-    if (d.status === 'pendente' && d.observacao?.startsWith('CADASTRO DO CLIENTE NA UNITRAC DIVERGE')) {
-      const km = d.observacao.match(/\(([^)]+ km)\)/)?.[1] ?? ''
-      out.push({ carga: d.carga, placa: d.placa, texto: `NF ${d.nf} ${d.clienteNome}: cadastro na Unitrac a ${km} do endereço do romaneio -- corrigir cadastro` })
+    if (d.status === 'pendente' && ehObsCadastroDivergente(d.observacao)) {
+      out.push({ carga: d.carga, placa: d.placa, texto: `NF ${d.nf} ${d.clienteNome}: o carro não parou no ponto do endereço do romaneio -- conferir o endereço` })
     }
     // Auditoria 07/10: entregue num ponto fora do bairro/municipio do endereco.
     if (d.status !== 'pendente' && d.observacao?.startsWith('ENTREGUE - LOCAL DA ENTREGA FORA DO ENDEREÇO DO ROMANEIO')) {
