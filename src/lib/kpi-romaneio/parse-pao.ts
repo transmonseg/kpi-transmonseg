@@ -103,6 +103,9 @@ const BAIRROS_INTERIOR: Record<string, string> = {
   CAVALEIROS: 'MACAE', 'PRAIA DOS CAVALEIROS': 'MACAE', 'NOVO CAVALEIROS': 'MACAE',
   'EXTENSAO DO BOSQUE': 'RIO DAS OSTRAS',
   BRAGA: 'CABO FRIO',
+  // 02/12 (PAO-3, Serra Azul): bairro so' de Nova Friburgo -- puxa a carga
+  // (Sao Geraldo, Centro) pra Friburgo; antes caia tudo no Rio e nao geocodificava.
+  'PARQUE MARIA TERESA': 'NOVA FRIBURGO', 'PARQUE MARIA TEREZA': 'NOVA FRIBURGO', 'CONSELHEIRO PAULINO': 'NOVA FRIBURGO',
 }
 const CIDADE_PADRAO = 'RIO DE JANEIRO'
 // Bairros do município do Rio com nome que nao se repete nas cidades do pão

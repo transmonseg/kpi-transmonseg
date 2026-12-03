@@ -458,6 +458,14 @@ ${corpo}
 2
 216629HORTIFRUTI VISCONDE DE PIRAJA                                         RUA VISCONDE DE PIRAJA,22                                                       IPANEMA                                 100,00100.000,00R$                  `)).toEqual(['RIO DE JANEIRO', 'RIO DE JANEIRO'])
   })
+  it('bairro só de Nova Friburgo puxa a carga (PAO-3 02/12, Serra Azul caía no Rio)', () => {
+    expect(cidades(`1
+219483SERRA AZUL CONSELHEIRO                                                ESTRADA ANTONIO ACACIO CARDINOT 093                                             PARQUE MARIA TERESA                     100,00100.000,00R$                  
+2
+219482SUPERMERCADO SERRA AZUL SAO GERALDO                                   DR BENEDITO B COSTA NÚMERO S/N COMPLEMENTO LOTE 1 SLJ                           SAO GERALDO                             100,00100.000,00R$                  
+3
+219488SERRA AZUL CENTRO                                                     AVN EUTERPE FRIBURGUENSE,16 20                                                  CENTRO                                  100,00100.000,00R$                  `)).toEqual(['NOVA FRIBURGO', 'NOVA FRIBURGO', 'NOVA FRIBURGO'])
+  })
   it('carga só do Rio continua Rio de Janeiro', () => {
     expect(cidades(`1
 216565HORTIFRUTI CONDE 99                                                   RUA CONDE DE BONFIM,99                                                          TIJUCA                                  100,00100.000,00R$                  
