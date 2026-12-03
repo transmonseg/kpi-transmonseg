@@ -259,7 +259,7 @@ export default function AoVivoPage() {
 
   const r = estado.resultado
   const historico = estado.historico
-  const trocarCliente = (c: Cliente) => { setCliente(c); setDataSel(null); setPlacaSel(null); setNfAberta(null); setVendoDetalhe(false); setAgora({}); setBusca(''); setFiltroPlacas('todas'); setEstado(null) }
+  const trocarCliente = (c: Cliente) => { setCliente(c); setDataSel(null); setPlacaSel(null); setNfAberta(null); setVendoDetalhe(false); setAgora({}); setBusca(''); setFiltroPlacas('todas'); setEstado(null); setUltimoEnvio(null) }
   const trocarDia = (d: string) => { setDataSel(d === estado.hoje ? null : d); setPlacaSel(null); setNfAberta(null); setVendoDetalhe(false); setAgora({}); setBusca(''); setFiltroPlacas('todas') }
 
   // F3-07: "Subir" do checklist da manhã abre o envio do cliente do item.
