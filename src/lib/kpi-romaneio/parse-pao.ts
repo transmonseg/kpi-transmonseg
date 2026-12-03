@@ -95,6 +95,7 @@ const PISTAS_CLIENTE: [RegExp, string][] = [
   [/\bPETROPOLIS\b/, 'PETROPOLIS'],
   [/\bTERESOPOLIS\b/, 'TERESOPOLIS'],
   [/\bNOVA FRIBURGO\b/, 'NOVA FRIBURGO'],
+  [/\bSERRA AZUL CORDEIRO\b/, 'CORDEIRO'], // 219487 02/12, bairro SAO LUIZ (de Cordeiro)
 ]
 // Bairros que so' existem fora do Rio (nada de MANGUINHOS, VALE ENCANTADO,
 // AROEIRA: tambem existem no Rio).
@@ -106,6 +107,8 @@ const BAIRROS_INTERIOR: Record<string, string> = {
   // 02/12 (PAO-3, Serra Azul): bairro so' de Nova Friburgo -- puxa a carga
   // (Sao Geraldo, Centro) pra Friburgo; antes caia tudo no Rio e nao geocodificava.
   'PARQUE MARIA TERESA': 'NOVA FRIBURGO', 'PARQUE MARIA TEREZA': 'NOVA FRIBURGO', 'CONSELHEIRO PAULINO': 'NOVA FRIBURGO',
+  MURY: 'NOVA FRIBURGO', // PAO-4 02/12 (puxa OLARIA da mesma carga, que tambem existe no Rio)
+  PIABETA: 'MAGE', // 219491 Boa Dica, carga de Teresopolis -- Piabeta e' Mage
 }
 const CIDADE_PADRAO = 'RIO DE JANEIRO'
 // Bairros do município do Rio com nome que nao se repete nas cidades do pão

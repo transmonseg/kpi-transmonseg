@@ -466,6 +466,16 @@ ${corpo}
 3
 219488SERRA AZUL CENTRO                                                     AVN EUTERPE FRIBURGUENSE,16 20                                                  CENTRO                                  100,00100.000,00R$                  `)).toEqual(['NOVA FRIBURGO', 'NOVA FRIBURGO', 'NOVA FRIBURGO'])
   })
+  it('Mury puxa a carga pra Friburgo (Olaria junto); Piabetá é Magé; Serra Azul Cordeiro é Cordeiro (02/12)', () => {
+    expect(cidades(`1
+219484SERRA AZUL OLARIA                                                     RUA PRESIDENTE VARGAS,98                                                        OLARIA                                  100,00100.000,00R$                  
+2
+219485SERRA AZUL MURY                                                       AV MANOEL CARNEIRO DE MENEZES,3969                                              MURY                                    100,00100.000,00R$                  `)).toEqual(['NOVA FRIBURGO', 'NOVA FRIBURGO'])
+    expect(cidades(`1
+219491SUPERMERCADOS BOA DICA LTDA                                           AV SANTOS DUMONT, 233                                                           PIABETA                                 100,00100.000,00R$                  
+2
+219487SERRA AZUL CORDEIRO                                                   R WERVERTON VIEIRA SOARES, SN                                                   SAO LUIZ                                100,00100.000,00R$                  `)).toEqual(['MAGE', 'CORDEIRO'])
+  })
   it('carga só do Rio continua Rio de Janeiro', () => {
     expect(cidades(`1
 216565HORTIFRUTI CONDE 99                                                   RUA CONDE DE BONFIM,99                                                          TIJUCA                                  100,00100.000,00R$                  
