@@ -145,6 +145,19 @@ function municipioPorBairro(bairro: string, clienteNome: string): { cidade: stri
   return { cidade: CIDADE_PADRAO, explicito: false }
 }
 
+/** "AVENIDA COMENDADOR TELES 1131" -> "AVENIDA COMENDADOR TELES, 1131".
+ *  02/12 (grupo, RQO1B27/219496 MULTIMARKET): sem a virgula o geocode nao
+ *  separa rua e numero e o endereco fica "nao localizado" (com ela, CNEFE
+ *  acha). So' quando nao ha virgula nenhuma, o numero e' o ultimo pedaco e o
+ *  que vem antes nao e' rodovia/km ("ROD BR 116" fica como esta'). */
+export function virgulaAntesDoNumero(rua: string): string {
+  if (rua.includes(',')) return rua
+  const m = rua.match(/^(.*[A-ZÀ-Ÿ]{2,}.*?)\s+(\d{1,6}[A-Z]?)\s*$/)
+  if (!m) return rua
+  if (/\b(BR|RJ|KM|ROD|RODOVIA|N|NO|NUMERO|NÚMERO)\.?$/.test(m[1].toUpperCase())) return rua
+  return `${m[1]}, ${m[2]}`
+}
+
 /** Cliente sem pista de cidade herda a cidade da carga quando as entregas
  *  com cidade explicita da mesma carga apontam pra uma so' (fora do Rio). */
 function herdarCidadeDaCarga(linhas: LinhaRomaneio[], explicitos: boolean[]): void {
@@ -419,7 +432,7 @@ export function parsePaoTexto(texto: string, data: string): ResultadoParsePao {
       // numero juntos do proprio documento (as vezes colados de forma
       // estranha, ver spec "Risco tecnico") -- passa adiante como veio,
       // nunca tenta adivinhar onde cortar um numero ambiguo.
-      endereco: `${enderecoRua} - ${bairro}, ${municipio} - *`,
+      endereco: `${virgulaAntesDoNumero(enderecoRua)} - ${bairro}, ${municipio} - *`,
       ...(ctx.numeroCarro ? { numeroCarro: ctx.numeroCarro } : {}),
     })
   }

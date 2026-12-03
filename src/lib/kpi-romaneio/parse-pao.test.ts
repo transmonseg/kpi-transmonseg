@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { parsePaoTexto, dividirClienteEndereco } from './parse-pao'
+import { parsePaoTexto, dividirClienteEndereco, virgulaAntesDoNumero } from './parse-pao'
 
 // Texto real extraido via pdf-parse de "PROGRAMAÇÃO JAC (CONGELADO) 15-09.pdf"
 // (grupo WhatsApp KPI AJUSTES, 15/09) -- ROMANEIO 1 completo.
@@ -255,10 +255,10 @@ ${bairroLine}
       ['216063MERCADO MOURA BADU                                                    ESTRADA CAETANO MONTEIRO, 831                                                   PENDOTIBA                               50374,4359,42.837,05R$                  ', 'ESTRADA CAETANO MONTEIRO, 831 - PENDOTIBA, NITEROI - *'],
       ['216071ACHEI LOJA DE CONVENIENCIAS                                           EST FRANCISCO DA CRUZ NUNES,10397                                               PIRATININGA                             861,4591.017,59R$                  ', 'EST FRANCISCO DA CRUZ NUNES,10397 - PIRATININGA, NITEROI - *'],
       ['216033HORTIFRUTI ITAIPU                                                     ESTRADA FRANCISCO DA CRUZ NUNES,8758                                            ITAIPU                                  34219,6209,42.521,49R$                  ', 'ESTRADA FRANCISCO DA CRUZ NUNES,8758 - ITAIPU, NITEROI - *'],
-      ['216064BELLA FLOR PANIFICACAO LTDA                                           RUA VICENTE DE LIMA CLETO 744                                                   NOVA CIDADE                             302192101.595,40R$                  ', 'RUA VICENTE DE LIMA CLETO 744 - NOVA CIDADE, SAO GONCALO - *'],
-      ['216059MERCADO ACOUGUE LATICINIOS MOURA DO MUTONDO                           RUA GUILHERME SANTOS ANDRADE 1315                                               MUTONDO                                 45323,53102.653,29R$                  ', 'RUA GUILHERME SANTOS ANDRADE 1315 - MUTONDO, SAO GONCALO - *'],
+      ['216064BELLA FLOR PANIFICACAO LTDA                                           RUA VICENTE DE LIMA CLETO 744                                                   NOVA CIDADE                             302192101.595,40R$                  ', 'RUA VICENTE DE LIMA CLETO, 744 - NOVA CIDADE, SAO GONCALO - *'],
+      ['216059MERCADO ACOUGUE LATICINIOS MOURA DO MUTONDO                           RUA GUILHERME SANTOS ANDRADE 1315                                               MUTONDO                                 45323,53102.653,29R$                  ', 'RUA GUILHERME SANTOS ANDRADE, 1315 - MUTONDO, SAO GONCALO - *'],
       ['216062REDE MOURA SUPERMERCADOS                                              RUA DUQUE DE CAXIAS,86                                                          OUTEIRO DAS PEDRAS                      87629,16034.917,62R$                  ', 'RUA DUQUE DE CAXIAS,86 - OUTEIRO DAS PEDRAS, ITABORAI - *'],
-      ['216053BOM DE PRECO INOA                                                     AVENIDA CARLOS MARIGHELLA 1580                                                  INOA (INOA)                             88655,2628,85.278,51R$                  ', 'AVENIDA CARLOS MARIGHELLA 1580 - INOA (INOA), MARICA - *'],
+      ['216053BOM DE PRECO INOA                                                     AVENIDA CARLOS MARIGHELLA 1580                                                  INOA (INOA)                             88655,2628,85.278,51R$                  ', 'AVENIDA CARLOS MARIGHELLA, 1580 - INOA (INOA), MARICA - *'],
       ['216054BOM DE PRECO BARROCO                                                  RUA DAS ORQUIDEAS,878                                                           BARROCO (ITAIPUACU)                     124907869,87.480,42R$                  ', 'RUA DAS ORQUIDEAS,878 - BARROCO (ITAIPUACU), MARICA - *'],
       ['216008PREZUNIC MARICA                                                       R ABREU SODRE,27                                                                CENTRO                                  705114903.430,00R$                  ', 'R ABREU SODRE,27 - CENTRO, MARICA - *'],
     ])('%s -> endereco com municipio certo', (linhaEntrega, enderecoEsperado) => {
@@ -279,7 +279,7 @@ ${bairroLine}
     it.each([
       ['216023SUPERPRIX ICARAI II                                                   AVENIDA SETE DE SETEMBRO,62                                                     ICARAÍ                                  66487,84683.837,77R$                  ', 'AVENIDA SETE DE SETEMBRO,62 - ICARAÍ, NITEROI - *'],
       ['216049PEROLA SUPERMERCADOS                                                  RUA TIRADENTES,71                                                               INGÁ                                    751,1491.379,70R$                  ', 'RUA TIRADENTES,71 - INGÁ, NITEROI - *'],
-      ['216053BOM DE PRECO INOA                                                     AVENIDA CARLOS MARIGHELLA 1580                                                  INOÃ (INOÃ)                             88655,2628,85.278,51R$                  ', 'AVENIDA CARLOS MARIGHELLA 1580 - INOÃ (INOÃ), MARICA - *'],
+      ['216053BOM DE PRECO INOA                                                     AVENIDA CARLOS MARIGHELLA 1580                                                  INOÃ (INOÃ)                             88655,2628,85.278,51R$                  ', 'AVENIDA CARLOS MARIGHELLA, 1580 - INOÃ (INOÃ), MARICA - *'],
     ])('bairro acentuado %s -> casa igual a versao sem acento', (linhaEntrega, enderecoEsperado) => {
       const { linhas } = parsePaoTexto(romaneioComBairro(linhaEntrega), '2026-09-24')
       expect(linhas).toHaveLength(1)
@@ -520,4 +520,20 @@ describe('dividirClienteEndereco: logradouro abreviado colado no nome (01/12)', 
     expect(dividirClienteEndereco(['PADARIA SANTA MARTA - SM RECREIO'])).toEqual({ clienteNome: 'PADARIA SANTA MARTA - SM RECREIO', enderecoRua: '' })
     expect(dividirClienteEndereco(['SUPERMERCADOS CAMPEAO MADUREIRA'])).toEqual({ clienteNome: 'SUPERMERCADOS CAMPEAO MADUREIRA', enderecoRua: '' })
   })
+})
+
+// 02/12 (grupo, RQO1B27/219496): numero sem virgula nao geocodificava.
+describe('virgulaAntesDoNumero', () => {
+  it.each([
+    ['AVENIDA COMENDADOR TELES 1131', 'AVENIDA COMENDADOR TELES, 1131'],
+    ['ESTRADA DA AGUA GRANDE 00666', 'ESTRADA DA AGUA GRANDE, 00666'],
+    ['RUA CISPLATINA 00011', 'RUA CISPLATINA, 00011'],
+    ['RUA HADDOCK LOBO 5A', 'RUA HADDOCK LOBO, 5A'],
+    ['AV DELFIM MOREIRA,1200', 'AV DELFIM MOREIRA,1200'],
+    ['RUA NILO PECANHA 0', 'RUA NILO PECANHA, 0'],
+    ['ROD BR 116', 'ROD BR 116'],
+    ['ESTRADA RIO BAHIA KM 68', 'ESTRADA RIO BAHIA KM 68'],
+    ['ARISTIDES FIGUEIREDO N 59', 'ARISTIDES FIGUEIREDO N 59'],
+    ['RUA XV DE NOVEMBRO', 'RUA XV DE NOVEMBRO'],
+  ])('%s -> %s', (de, para) => expect(virgulaAntesDoNumero(de)).toBe(para))
 })
