@@ -543,5 +543,7 @@ describe('virgulaAntesDoNumero', () => {
     ['ESTRADA RIO BAHIA KM 68', 'ESTRADA RIO BAHIA KM 68'],
     ['ARISTIDES FIGUEIREDO N 59', 'ARISTIDES FIGUEIREDO N 59'],
     ['RUA XV DE NOVEMBRO', 'RUA XV DE NOVEMBRO'],
+    ['DR BENEDITO B COSTA NÚMERO S/N COMPLEMENTO LOTE 1 SLJ', 'DR BENEDITO B COSTA, S/N'],
+    ['RUA DAS FLORES NUMERO 12', 'RUA DAS FLORES, 12'],
   ])('%s -> %s', (de, para) => expect(virgulaAntesDoNumero(de)).toBe(para))
 })

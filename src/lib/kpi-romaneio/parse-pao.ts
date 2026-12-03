@@ -155,6 +155,9 @@ function municipioPorBairro(bairro: string, clienteNome: string): { cidade: stri
  *  que vem antes nao e' rodovia/km ("ROD BR 116" fica como esta'). */
 export function virgulaAntesDoNumero(rua: string): string {
   if (rua.includes(',')) return rua
+  // "DR BENEDITO B COSTA NÚMERO S/N COMPLEMENTO LOTE 1 SLJ" (PAO-3 02/12)
+  const rotulado = rua.match(/^(.*?)\s+N[ÚU]MERO\s+(\S+)(?:\s+COMPLEMENTO\b.*)?$/i)
+  if (rotulado) return `${rotulado[1]}, ${rotulado[2]}`
   const m = rua.match(/^(.*[A-ZÀ-Ÿ]{2,}.*?)\s+(\d{1,6}[A-Z]?)\s*$/)
   if (!m) return rua
   if (/\b(BR|RJ|KM|ROD|RODOVIA|N|NO|NUMERO|NÚMERO)\.?$/.test(m[1].toUpperCase())) return rua
