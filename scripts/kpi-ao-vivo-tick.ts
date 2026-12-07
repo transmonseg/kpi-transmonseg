@@ -23,6 +23,7 @@ import { decidirAlertaFusion, marcarAlertaFusion, type StatusFusion } from '../s
 import { avisarRomaneioAusente, depsReaisAvisoRomaneio } from '../src/lib/kpi-romaneio/manha-servico'
 import { entregasParaPresenca, enviarPresencaAoMonitoramento } from '../src/lib/kpi-romaneio/presenca-monitoramento'
 import { comConferencias } from '../src/lib/kpi-romaneio/ao-vivo-conferencia-servidor'
+import { avisoSaidaVazia } from '../src/lib/kpi-romaneio/saida-vazia'
 import type { ResultadoAoVivo } from '../src/lib/kpi-romaneio/ao-vivo-servico'
 import { execFile } from 'node:child_process'
 
@@ -189,6 +190,14 @@ export async function repetirFechamentoProvisorioDiaAnterior() {
   }
 }
 
+// 07/12: placa que rodou sem saída -- diagnóstico no log (saida-vazia.ts).
+async function logarSaidaVazia(cliente: string, data: string) {
+  const { data: linha } = await createServiceClient().from('kpi_ao_vivo_calculo').select('resultado').eq('cliente', cliente).eq('data', data).maybeSingle()
+  const placas = ((linha?.resultado as ResultadoAoVivo | null)?.placas ?? [])
+  const aviso = await avisoSaidaVazia(placas, data)
+  if (aviso) log(`${cliente} ${data}: ${aviso}`)
+}
+
 // 07/11: notas entregues viram presenca no monitoramento (desvio da Central
 // Romaneio para de contar cliente ja' atendido como pendente). Fail-open.
 async function enviarPresencaDoDia(cliente: string, data: string) {
@@ -238,6 +247,7 @@ async function main() {
     const r = await calcularAoVivo(cliente, data, log)
     if (r !== 'ok') log(`ao vivo ${cliente} ${data}: ${r}`)
     await enviarPresencaDoDia(cliente, data).catch(err => log(`presenca monitoramento ${cliente}: ${err}`))
+    if (r === 'ok') await logarSaidaVazia(cliente, data).catch(err => log(`saida vazia ${cliente}: ${err}`))
   }
   // F3-07 (ACH-04): 06:30 e 07:30 BRT, decidido pelo estado gravado (o tick
   // que passar primeiro do marco avalia). Depois da sync da Fusion acima.
