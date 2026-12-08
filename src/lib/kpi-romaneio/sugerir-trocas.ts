@@ -44,6 +44,11 @@ export type ContextoSugestao = {
   historico?: TrocaConfirmada[]
   /** F1-04 (b): placas que o mesmo número de carro do JAC já teve (carga do pão -> placas). */
   placasDoCarroPorCarga?: Map<string, string[]>
+  /** 08/12 (grupo, carga 104234 de 07/12): dia ainda rodando. O carro da
+   *  escala com 2+ cargas faz uma depois da outra -- às 13h o RQV6G75 ainda
+   *  não tinha começado a 2ª e saiu "não passou nos clientes" (entregou às
+   *  14:54 e 18:55). Com o dia rodando, essa carga espera o fim do dia. */
+  diaEmAndamento?: boolean
 }
 
 type PontoCarga = { carga: string; placa: string; endereco: string; lat: number; lng: number }
@@ -110,6 +115,7 @@ export function sugerirTrocas(pontos: PontoCarga[], paradasPorPlaca: Map<string,
     const enderecos = [...enderecosMap.values()]
     const total = enderecos.length
     if (total < MIN_ENDERECOS) continue
+    if (ctx.diaEmAndamento && placaEscala && (cargasDaPlaca.get(placaEscala)?.size ?? 0) > 1) continue
     // Escalado praticamente nao passou na carga (06/10, TTI6E49: andou 300 m
     // ate' a rua da base -- "sem parada fora da base" nao pegava). Sem placa
     // (F1-03) = escalado nao passou.

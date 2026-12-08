@@ -21,6 +21,18 @@ describe('sugerirTrocas', () => {
     ])
   })
 
+  it('escalado com 2 cargas e dia rodando: espera (RQV6G75/104234 07/12); dia encerrado: sugere', () => {
+    // A 1a carga do escalado fica longe; a 2a (enderecos) ele ainda nao comecou.
+    const outraCarga = [0, 1].map(i => ({ carga: '104184', placa: 'TTK8A87', endereco: `AV ${i}, 1`, lat: -22.70 + i * 2000 * M, lng: -43.40 }))
+    const paradas = new Map([
+      ['TTK8A87', outraCarga.map(e => parada('TTK8A87', e.lat, e.lng))],
+      ['RQR2G85', enderecos.slice(0, 3).map(e => parada('RQR2G85', e.lat + 50 * M, e.lng))],
+    ])
+    const pontos = [...outraCarga, ...enderecos]
+    expect(sugerirTrocas(pontos, paradas, { diaEmAndamento: true })).toEqual([])
+    expect(sugerirTrocas(pontos, paradas, { diaEmAndamento: false }).map(s => [s.carga, s.placaSugerida])).toEqual([['PAO-3', 'RQR2G85']])
+  })
+
   it('escalado passou nos enderecos da carga: nao sugere nada', () => {
     const paradas = new Map([
       ['TTK8A87', [parada('TTK8A87', enderecos[0].lat, enderecos[0].lng)]],

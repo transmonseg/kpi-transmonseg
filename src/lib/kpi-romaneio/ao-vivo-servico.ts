@@ -389,6 +389,7 @@ export async function calcularAoVivo(cliente: ClienteAoVivo, data: string, log: 
           .map(l => ({ carga: l.carga, placa: normPlaca(l.placa), endereco: l.endereco, lat: l.lat as number, lng: l.lng as number }))
         sugestoesTroca = sugerirTrocas(pontos, paradasPorPlaca, {
           frota, historico: ctxTroca?.historico ?? [], placasDoCarroPorCarga: ctxTroca?.porCarro(frota ?? []),
+          diaEmAndamento: ehHoje,
         })
         // D-03: a placa fora da frota leva a provavel no rotulo da planilha.
         return { sugestoesTroca }
