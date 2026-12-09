@@ -81,6 +81,7 @@ const LABEL_MOTIVO: Record<AvisoDescasamento['motivo'], string> = {
   rq_placa_sem_cv: 'Placa sem CV — rode descobrir-cv (scripts/descobrir-cv-rq.ts) e confira a frota',
   rq_sem_snapshot: 'Sem dado do snapshot de paradas — consulta ao rastreador falhou, conferir',
   geocode_parcial: 'Geocode parcial — gere novamente',
+  cargas_repetidas: 'Cargas de dia anterior repetidas no romaneio',
   motorista_multiplas_placas: 'Motorista em múltiplas placas',
   carga_multiregiao: 'Carga com NFs em regiões distantes',
   fonte_indisponivel: 'Fonte de dados indisponível — gere novamente',
@@ -104,6 +105,7 @@ export const NOME_FONTE: Record<NonNullable<AvisoDescasamento['fonte']>, string>
   trocas_placa: 'trocas de placa',
   locais_clientes: 'locais dos clientes',
   territorio: 'a conferência de endereço',
+  dias_anteriores: 'os dias anteriores (cargas repetidas)',
 }
 /** F1-11 (KN-08): texto do aviso quando a conferencia de territorio nao respondeu. */
 export const AVISO_TERRITORIO_INDISPONIVEL = 'Conferência de endereço indisponível'
@@ -124,6 +126,9 @@ export function textoAviso(a: AvisoDescasamento): string {
   }
   if (a.motivo === 'fora_da_conta_alto' && a.foraDaConta != null) {
     return `Carga inteira fora da conta (${formatarInteiroPtBr(a.foraDaConta)} NFs) sem troca de placa informada — se outro carro entregou, registre a troca; se não saiu, a falha fica fora do número`
+  }
+  if (a.motivo === 'cargas_repetidas' && a.cargasRepetidas) {
+    return `${a.cargasRepetidas.length} carga(s) de dia anterior vieram de novo no romaneio (${formatarInteiroPtBr(a.linhasRepetidas ?? 0)} NFs), já entregues e fora da escala de hoje — não entram na conta: ${a.cargasRepetidas.join(', ')}`
   }
   if (a.motivo === 'linhas_repetidas') {
     return `${textoLinhasRepetidasFusion(a.linhasRepetidas ?? 0)} — cada entrega conta uma vez só na taxa`

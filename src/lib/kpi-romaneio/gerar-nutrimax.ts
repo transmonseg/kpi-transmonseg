@@ -2,6 +2,7 @@
 // pao) -- UNICO codigo usado pela rota /api/kpi/nutrimax/gerar, pelo script
 // de regeracao e pelo KPI ao vivo (spec 2026-10-06-kpi-ao-vivo-design.md).
 // Movido da rota em 06/10 sem mudanca de comportamento: a rota e' a referencia.
+import { tirarCargasRepetidas } from './cargas-repetidas'
 import { buscarFrota, normPlaca } from '@/lib/unitrac-api'
 import { haversine } from '@/lib/utils/geo'
 import type { UnitracParadaRow } from '@/lib/kpi/matcher'
@@ -199,9 +200,13 @@ async function gerarKpiNutrimaxNaGeracao(entrada: EntradaKpiNutrimax, opcoes?: O
     console.warn(`[kpi/nutrimax] data ${data} fora da janela de 48h da Unitrac -- usando paradas derivadas do historico do monitoramento`)
   }
 
-  // Troca de placa informada pela operação (tela Placas do dia, 05/10).
   // GN-06 (auditoria 20/10): leitura que falha nao some calada -- vira aviso.
   const fontesIndisponiveis: NonNullable<AvisoDescasamento['fonte']>[] = []
+  // 09/12: carga de dia anterior, ja' entregue, que veio de novo no PDF.
+  const repetidas = await tirarCargasRepetidas({ data, romaneio, escala: entrada.escalaEnviada ? escala : [] }, () => fontesIndisponiveis.push('dias_anteriores'))
+  romaneio = repetidas.romaneio
+  if (repetidas.cargas.length > 0) console.warn(`[KPI ${data}] ${repetidas.cargas.length} carga(s) de dia anterior fora da conta (${repetidas.nfs} NFs): ${repetidas.cargas.join(', ')}`)
+  // Troca de placa informada pela operação (tela Placas do dia, 05/10).
   const trocas = await buscarTrocasDoDia(EMPRESA_NUTRIMAX, data, () => fontesIndisponiveis.push('trocas_placa'))
   if (trocas.length > 0) {
     ;({ romaneio, escala } = aplicarTrocasDePlaca(romaneio, escala, trocas))
@@ -722,6 +727,7 @@ async function gerarKpiNutrimaxNaGeracao(entrada: EntradaKpiNutrimax, opcoes?: O
     console.error('resolucoes manuais indisponiveis (tabela kpi_nf_resolucao ainda nao existe? ok antes do deploy da Task 4):', err)
     fontesIndisponiveis.push('resolucoes')
   }
+  if (repetidas.cargas.length > 0) avisos.push({ carga: '—', placa: '—', motivo: 'cargas_repetidas', cargasRepetidas: repetidas.cargas, linhasRepetidas: repetidas.nfs })
   for (const fonte of fontesIndisponiveis) avisos.push({ carga: '—', placa: '—', motivo: 'fonte_indisponivel', fonte })
   // D-03/D-04 (plano mestre 23/10): placa fora da frota (contada como correta,
   // com a provavel do F1-04), provisoria declarada e ficticia (fora da conta).

@@ -271,7 +271,7 @@ export async function gerarKpiDoDia(cliente: ClienteAoVivo, data: string, log: (
 
 // KPI-04/KPI-05 (auditoria 03/11): avisos da geracao que a tela mostra e os
 // que impedem o fechamento de publicar sozinho (publicacao.ts).
-const AVISOS_NA_TELA = new Set<AvisoDescasamento['motivo']>(['ponte_falhou', 'geocode_parcial', 'coletor_fora', 'consulta_posicoes_suspeita', 'fora_da_conta_alto', 'linhas_repetidas'])
+const AVISOS_NA_TELA = new Set<AvisoDescasamento['motivo']>(['ponte_falhou', 'geocode_parcial', 'coletor_fora', 'consulta_posicoes_suspeita', 'fora_da_conta_alto', 'linhas_repetidas', 'cargas_repetidas'])
 function avaliarPublicacao(avisos: AvisoDescasamento[], totalNfs: number): { bloqueios?: string[]; avisosTela?: string[] } {
   const bloqueios = motivosDoBloqueio(avisosQueBloqueiamPublicacao(avisos, totalNfs))
   const avisosTela = [...new Set(avisos.filter(a => AVISOS_NA_TELA.has(a.motivo)).map(textoAviso))]

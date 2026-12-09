@@ -403,12 +403,14 @@ export type AvisoDescasamento = {
   motivo: 'sem_romaneio' | 'sem_escala' | 'nf_divergente' | 'consulta_posicoes_suspeita' | 'consulta_unitrac_falhou'
     | 'rq_sem_rota_custos' | 'rq_rota_sem_entregas' | 'rq_placa_sem_cv' | 'rq_sem_snapshot'
     | 'geocode_parcial' | 'motorista_multiplas_placas' | 'carga_multiregiao' | 'rq_relatorio_sem_checkin' | 'ponte_falhou'
-    | 'fonte_indisponivel' | 'coletor_fora' | 'rastreador_com_falha' | 'romaneio_sem_nf' | 'linhas_repetidas' | 'fora_da_conta_alto'
+    | 'fonte_indisponivel' | 'coletor_fora' | 'rastreador_com_falha' | 'romaneio_sem_nf' | 'linhas_repetidas' | 'fora_da_conta_alto' | 'cargas_repetidas'
   /** So' em 'fora_da_conta_alto' (KPI-04): NFs fora da conta (do dia ou da carga) e o total. */
   foraDaConta?: number
   totalNfs?: number
   /** So' em 'fora_da_conta_alto' do dia: taxa com as fora da conta como falha (1 casa). */
   taxaComForaComoFalha?: number
+  /** So' em 'cargas_repetidas' (09/12): cargas de dia anterior, ja' entregues, que vieram de novo no romaneio. */
+  cargasRepetidas?: string[]
   /** So' em 'linhas_repetidas' (KPI-01, RQ 27/10): copias identicas da mesma entrega tiradas antes da conta. */
   linhasRepetidas?: number
   /** So' em 'romaneio_sem_nf' (03/11): clientes da carga que vieram no romaneio sem o numero da NF. */
@@ -418,7 +420,7 @@ export type AvisoDescasamento = {
   /** So' em 'rastreador_com_falha' (F2-09, D-05): fracao (0..1) das leituras fora da base atrasadas entre 05h e 21h. */
   fracaoAtrasada?: number
   /** So' em 'fonte_indisponivel' (GN-06, auditoria 20/10): leitura que falhou nesta geracao. */
-  fonte?: 'resolucoes' | 'sem_rastreador' | 'trocas_placa' | 'locais_clientes' | 'territorio'
+  fonte?: 'resolucoes' | 'sem_rastreador' | 'trocas_placa' | 'locais_clientes' | 'territorio' | 'dias_anteriores'
   /** So' em 'geocode_parcial' (incidente 01/10): enderecos sem resultado porque a
    *  busca por similaridade CNEFE estourou o timeout ou passou do teto da geracao. */
   enderecosParciais?: number
