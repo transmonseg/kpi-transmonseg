@@ -71,10 +71,6 @@ const RECORRENTE_MIN_DIAS = 2
 // sugestao so' saia a tarde. Escalado sem NENHUM endereco da carga + outro
 // carro com >= 3 enderecos ja' basta (a operacao confirma).
 const MIN_ENDERECOS_CEDO = 3
-// 14/12 (grupo, 104794): o escalado fazia o Pao nas mesmas ruas de Macae' e
-// passou perto de 3 enderecos; o 1H26 ja' tinha 12 -- esperava metade (14).
-// Cedo tambem vale quando o outro carro fez >= 4x o que o escalado fez.
-const MULT_CEDO = 4
 
 const paradasForaDaBase = (ps: UnitracParadaRow[]) =>
   ps.filter((p): p is UnitracParadaRow & { lat: number; lng: number } => p.classificacao === 'FORA_BASE' && p.lat != null && p.lng != null)
@@ -125,8 +121,8 @@ export function sugerirTrocas(pontos: PontoCarga[], paradasPorPlaca: Map<string,
     // (F1-03) = escalado nao passou.
     const doEscalado = placaEscala ? visitou(placaEscala, enderecos) : 0
     if (doEscalado > FRACAO_MAX_ESCALADO * total) continue
-    const cedo = (v: number) => v >= MIN_ENDERECOS_CEDO && v >= MULT_CEDO * doEscalado
-    const basta = (v: number, de: number) => v >= MIN_ENDERECOS && (v >= FRACAO_MIN * de || cedo(v))
+    const cedo = doEscalado === 0
+    const basta = (v: number, de: number) => v >= MIN_ENDERECOS && (v >= FRACAO_MIN * de || (cedo && v >= MIN_ENDERECOS_CEDO))
     const passa = (v: number) => basta(v, total) && v >= doEscalado + MIN_ENDERECOS
 
     // Quanto cada carro fez da carga. Carga propria grande: so' conta o que
