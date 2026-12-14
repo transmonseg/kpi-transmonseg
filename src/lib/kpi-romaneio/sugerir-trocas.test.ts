@@ -121,6 +121,24 @@ describe('sugerirTrocas', () => {
     ])
     expect(sugerirTrocas(dez, paradas)).toEqual([])
   })
+  // 14/12 (grupo): 104794 escalada no RQV9E37, rodada pelo TOS1H26. As 10:41
+  // o 1H26 ja' tinha 12 de 27 enderecos; o 9E37 passou em 3 fazendo o Pao nas
+  // mesmas ruas de Macae' -- como nao era zero, esperava metade (14).
+  const vinte = Array.from({ length: 20 }, (_, i) => ({ carga: '104794', placa: 'RQV9E37', endereco: `M ${i}`, lat: -22.38 + i * 2000 * M, lng: -41.78 }))
+  it('outro carro com 4x o que o escalado fez: sugere cedo (9E37 -> 1H26, 14/12)', () => {
+    const paradas = new Map([
+      ['RQV9E37', vinte.slice(17, 19).map(e => parada('RQV9E37', e.lat, e.lng))],
+      ['TOS1H26', vinte.slice(0, 8).map(e => parada('TOS1H26', e.lat, e.lng))],
+    ])
+    expect(sugerirTrocas(vinte, paradas).map(s => s.placaSugerida)).toEqual(['TOS1H26'])
+  })
+  it('outro carro com menos de 4x o escalado: continua exigindo metade', () => {
+    const paradas = new Map([
+      ['RQV9E37', vinte.slice(17, 19).map(e => parada('RQV9E37', e.lat, e.lng))],
+      ['TOS1H26', vinte.slice(0, 7).map(e => parada('TOS1H26', e.lat, e.lng))],
+    ])
+    expect(sugerirTrocas(vinte, paradas)).toEqual([])
+  })
   it('so 2 enderecos de 10 com escalado em 0: ainda nao sugere', () => {
     const paradas = new Map([['RQV8A12', []], ['RQO1B27', dez.slice(0, 2).map(e => parada('RQO1B27', e.lat, e.lng))]])
     expect(sugerirTrocas(dez, paradas)).toEqual([])
