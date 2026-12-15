@@ -162,7 +162,7 @@ describe('gerarKpiLocal (núcleo offline)', () => {
       expect(s.xlsx.subarray(0, 2).toString('latin1')).toBe('PK')
       expect(s.pdf.subarray(0, 4).toString('latin1')).toBe('%PDF')
     }
-  }, 60_000)
+  }, 180_000) // 15/12: no servidor, com o app rodando, passa de 60 s (no Mac ~22 s)
 
   it('gerarKpiLocalComPreview devolve preview por linha (pro app desktop)', async () => {
     const escalas = [arq('escalas/ESCALA GERAL DE MAIO 1 (7).xlsx')]
@@ -189,7 +189,7 @@ describe('gerarKpiLocal (núcleo offline)', () => {
         expect(p.status).toMatch(/^(ENTREGUE|ENTREGUE_GEO|MUDOU_DE_ROTA|SEM_RASTREADOR|NAO_SAIU_DA_BASE|NAO_FOI_AO_CLIENTE|FORA_DE_BASE)$/)
       }
     }
-  }, 60_000)
+  }, 180_000)
 
   it('rotaToLinha mapeia rota+escala pra linha do gerador', () => {
     const escala = {

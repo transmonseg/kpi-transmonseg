@@ -64,7 +64,7 @@ export type PlacaAoVivo = {
   nfs: NfAoVivo[]
   /** Parada fora da base em andamento no último cálculo (só no dia de hoje):
    *  início em UTC real e a NF mais perto (até 800 m). Aviso de +1 h no cliente. */
-  paradaAtual?: { inicio: string; nf: string | null; cliente: string | null } | null
+  paradaAtual?: { inicio: string; nf: string | null; cliente: string | null; lat?: number | null; lng?: number | null } | null
   /** 12/11: quantas entregas seguiram a ordem da roteirização. */
   ordemRota?: { entregas: number; naOrdem: number; pct: number; invertidas?: number; pulados?: number; puladosPos?: number[] }
 }

@@ -487,7 +487,7 @@ export async function calcularAoVivo(cliente: ClienteAoVivo, data: string, log: 
       // todo cliente da rota (casa, patio, posto) nao e' "no cliente" -- a
       // volta a base nem sempre e' vista. Sem ponto de cliente, segue avisando.
       if (!n && pa.lat != null && pa.lng != null && p.nfs.some(x => x.lat != null && x.lng != null)) continue
-      p.paradaAtual = { inicio: pa.inicio, nf: n?.nf ?? null, cliente: n?.cliente ?? null }
+      p.paradaAtual = { inicio: pa.inicio, nf: n?.nf ?? null, cliente: n?.cliente ?? null, lat: pa.lat, lng: pa.lng }
     }
     const { error } = await svc.from('kpi_ao_vivo_calculo').update({
       resultado, calculado_em: resultado.calculadoEm, duracao_ms: Date.now() - t0, rodando_desde: null,

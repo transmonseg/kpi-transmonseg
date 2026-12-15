@@ -8,6 +8,8 @@ import { versaoDasRegras } from '@/lib/kpi-romaneio/versao-regras'
 import { lerStatusFusion } from '@/lib/kpi-rioquality/status-fusion-banco'
 import { comConferencias } from '@/lib/kpi-romaneio/ao-vivo-conferencia-servidor'
 import { comOrdemRota } from '@/lib/kpi-romaneio/ordem-rota-servidor'
+import { placasComParadaAtual, tirarQuemSaiuDaParada } from '@/lib/kpi-romaneio/parada-atual-viva'
+import { posicoesAgora } from '@/lib/kpi-romaneio/posicao-agora'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -36,7 +38,14 @@ export async function GET(req: NextRequest) {
   // ?tenho=<calculadoEm>: a tela já tem esse cálculo -> não manda os ~900 KB de novo.
   // 09/11: a marca do resultado muda quando entra conferência nova.
   const lido = await lerEstadoAoVivo(a.cliente, hoje)
-  const estado = semResultadoSeIgual({ ...lido, resultado: await comOrdemRota(a.cliente, hoje, await comConferencias(a.cliente, hoje, lido.resultado)) }, req.nextUrl.searchParams.get('tenho'))
+  let resultado = await comOrdemRota(a.cliente, hoje, await comConferencias(a.cliente, hoje, lido.resultado))
+  // 15/12: aviso "+1 h no cliente" sem esperar o proximo calculo -- quem ja
+  // saiu do ponto da parada (posicao de agora) sai do aviso.
+  if (resultado) {
+    const comParada = placasComParadaAtual(resultado)
+    if (comParada.length) resultado = tirarQuemSaiuDaParada(resultado, await posicoesAgora(a.cliente, comParada))
+  }
+  const estado = semResultadoSeIgual({ ...lido, resultado }, req.nextUrl.searchParams.get('tenho'))
   // F2-05 (KRQ-05): status da sincronizacao com a Fusion (banner da RQ).
   const fusion = a.cliente === 'rioquality' ? await lerStatusFusion(hoje) : null
   return NextResponse.json({ data: hoje, hoje, historico: false, dias, clientes: a.clientes, versaoRegrasAtual, fusion, ...estado })

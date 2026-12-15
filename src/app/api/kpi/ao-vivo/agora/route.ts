@@ -1,14 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { hojeBR } from '@/lib/data-br'
+import { normPlaca } from '@/lib/unitrac-api'
+import { cvDaPlaca } from '@/lib/kpi-romaneio/posicao-agora'
 import { createServiceClient } from '@/lib/supabase/service'
-import { buscarFrota, normPlaca } from '@/lib/unitrac-api'
 import { buscarPosicoesPorCv } from '@/lib/unitrac-api/posicoes'
 import { buscarParadasDoDia } from '@/lib/kpi-romaneio/unitrac'
-import { COD_USER_NUTRIMAX } from '@/lib/kpi-romaneio/constants'
 import { paradaEmAndamento, nfProxima } from '@/lib/kpi-romaneio/ao-vivo'
 import type { ResultadoAoVivo } from '@/lib/kpi-romaneio/ao-vivo-servico'
-import { buscarFrotaRioQuality } from '@/lib/kpi-rioquality/frota'
-import type { ClienteAoVivo } from '@/lib/kpi-romaneio/ao-vivo-servico'
 import { acessoAoVivo } from '../acesso'
 
 export const runtime = 'nodejs'
@@ -25,24 +23,6 @@ type Agora = {
   consultadoEm: string
 }
 const cache = new Map<string, { em: number; valor: Agora }>()
-const frotaCache = new Map<ClienteAoVivo, { em: number; cvPorPlaca: Map<string, string> }>()
-
-async function cvDaPlaca(cliente: ClienteAoVivo, placa: string): Promise<string | null> {
-  const c = frotaCache.get(cliente)
-  if (!c || Date.now() - c.em > 10 * 60_000) {
-    // F1-12: frota da RQ ilegivel lanca; aqui (so' a posicao "agora" de uma
-    // placa) vira "sem posicao" e nao entra no cache -- a proxima chamada tenta de novo.
-    if (cliente === 'rioquality') {
-      const frota = await buscarFrotaRioQuality().catch(() => null)
-      if (!frota) return null
-      frotaCache.set(cliente, { em: Date.now(), cvPorPlaca: frota })
-    } else {
-      const cvPorPlaca = new Map((await buscarFrota(COD_USER_NUTRIMAX)).map(v => [v.placaNorm, v.cv] as [string, string]))
-      frotaCache.set(cliente, { em: Date.now(), cvPorPlaca })
-    }
-  }
-  return frotaCache.get(cliente)!.cvPorPlaca.get(placa) ?? null
-}
 
 export async function GET(req: NextRequest) {
   const a = await acessoAoVivo(req.nextUrl.searchParams.get('cliente'))
