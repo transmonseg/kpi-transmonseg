@@ -8,6 +8,7 @@ type LinhaVisual = { y: number; page: number; items: ItemTexto[] }
 
 const CARGA_RE = /^\d{4,6}$/
 const PLACA_RE = /([A-Z]{3}[\s-]?\d[A-Z0-9]\d{2}|[A-Z]{3}[\s-]?\d{4})$/
+const VEICULO_COM_DESTINO_RE = /^\d+\s*-\s*([A-Z]{3}[\s-]?\d[A-Z0-9]\d{2}|[A-Z]{3}[\s-]?\d{4})\s+(\D.*)$/
 const NF_MOTORISTA_RE = /^(\d+)\s+(.+)$/
 
 function itensEmFaixa(items: ItemTexto[], min: number, max: number): ItemTexto[] {
@@ -29,11 +30,14 @@ export function linhaParaEscala(items: ItemTexto[]): LinhaEscala | null {
   if (!cargaItem || !CARGA_RE.test(cargaItem.str.trim())) return null
 
   const veiculoRaw = textoEmFaixa(items, 35, 60)
-  const placaM = veiculoRaw.match(PLACA_RE)
-  if (!placaM) return null
-  const placaRaw = placaM[1].trim()
+  // 14/12 (carga 104838): o PDF juntou veiculo e destino num texto so'
+  // ("101 - TTH6H80 ILHA DO GOVERNADOR") e a linha sumia da escala.
+  const grudado = veiculoRaw.match(VEICULO_COM_DESTINO_RE)
+  const placaM = grudado ? null : veiculoRaw.match(PLACA_RE)
+  if (!placaM && !grudado) return null
+  const placaRaw = (grudado ? grudado[1] : placaM![1]).trim()
 
-  const destino = textoEmFaixa(items, 85, 145)
+  const destino = [grudado?.[2].trim(), textoEmFaixa(items, 85, 145)].filter(Boolean).join(' ')
   const pesoRaw = itensEmFaixa(items, 188, 216)[0]?.str.trim() ?? null
   const entRaw = itensEmFaixa(items, 216, 231)[0]?.str.trim() ?? null
   const nfMotoristaRaw = textoEmFaixa(items, 231, 398)

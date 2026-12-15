@@ -56,3 +56,23 @@ describe('coluna DUPLICADO da Escala de Rota (F3-06)', () => {
     expect(duplicadoDaEscala(undefined)).toBeNull()
   })
 })
+
+describe('veiculo e destino no mesmo texto do PDF', () => {
+  it('104838 TTH6H80 de 14/12: "101 - TTH6H80 ILHA DO GOVERNADOR" nao some da escala', () => {
+    const linha = linhaParaEscala([
+      item('104838', 11.4),
+      item('101 - TTH6H80 ILHA DO GOVERNADOR', 41.6),
+      item('2.078', 195),
+      item('18', 218.5),
+      item('18 NELSON REIS MENDES SOARES', 232.9),
+      item('MOT,', 716.6),
+    ])
+    expect(linha).toMatchObject({
+      carga: '104838', placaRaw: 'TTH6H80', placaNorm: 'TTH6H80', destino: 'ILHA DO GOVERNADOR',
+      motorista: 'NELSON REIS MENDES SOARES', pesoKg: 2078, entPlanejado: 18, nfPlanejado: 18, duplicado: 'MOT,',
+    })
+  })
+  it('texto grudado sem placa continua sendo descartado', () => {
+    expect(linhaParaEscala([item('104838', 11.4), item('101 - ILHA DO GOVERNADOR', 41.6)])).toBeNull()
+  })
+})
