@@ -40,7 +40,7 @@ export type DefinicaoAcao = {
 export const ACOES_CONFERENCIA: readonly DefinicaoAcao[] = [
   { acao: 'confirmar', resolucao: 'confirmada_operacao', rotulo: 'Entregue — conferi', dica: 'Conferiu na Unitrac, com o motorista ou com o cliente. A nota vira entregue e entra na taxa na hora; seu nome fica registrado.', exigeComprovante: false, exigePlaca: false },
   { acao: 'comprovante', resolucao: 'entregue', rotulo: 'Entregue — tenho comprovante', dica: 'Anexe o canhoto ou a foto da entrega. Sem anexo não grava.', exigeComprovante: true, exigePlaca: false },
-  { acao: 'nao_esteve', resolucao: 'nao_esteve_no_local', rotulo: 'Não esteve no local', dica: 'A nota continua não entregue, agora confirmado pela operação.', exigeComprovante: false, exigePlaca: false },
+  { acao: 'nao_esteve', resolucao: 'nao_esteve_no_local', rotulo: 'Não entregou', dica: 'A nota continua não entregue, agora confirmado pela operação.', exigeComprovante: false, exigePlaca: false },
   { acao: 'ponto_errado', resolucao: 'desatualizado', rotulo: 'Ponto do cliente errado', dica: 'O endereço ou o ponto no mapa está errado. A nota sai da taxa após conferência até o ponto ser corrigido.', exigeComprovante: false, exigePlaca: false },
   { acao: 'outra_placa', resolucao: 'entregue_outra_placa', rotulo: 'Entregue por outra placa', dica: 'Informe a placa que entregou e anexe o comprovante.', exigeComprovante: true, exigePlaca: true },
 ]
@@ -75,7 +75,7 @@ const ROTULO_RESOLUCAO: Record<ResolucaoNf, string> = {
   entregue_tempo_conferido: 'Entregue (tempo de loja conferido)',
   entregue_rastro_oscilante: 'Entregue (rastro oscilante)',
   entregue_outra_placa: 'Entregue por outra placa',
-  nao_esteve_no_local: 'Não esteve no local',
+  nao_esteve_no_local: 'Não entregou',
   desatualizado: 'Ponto do cliente errado',
   confirmada_operacao: 'Entregue (conferida pela operação)',
   desfeita: 'Conferência desfeita',

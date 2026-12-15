@@ -22,7 +22,7 @@ const ROTULO: Partial<Record<ResolucaoNf, string>> = {
   entregue_rastro_oscilante: 'Entregue (rastro oscilante)',
   entregue_outra_placa: 'Entregue por outra placa',
   confirmada_operacao: 'Entregue (conferida)',
-  nao_esteve_no_local: 'Não esteve no local (conferido)',
+  nao_esteve_no_local: 'Não entregou (conferido)',
   desatualizado: 'Ponto do cliente errado',
 }
 

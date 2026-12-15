@@ -101,7 +101,7 @@ describe('ações da fila', () => {
     expect(ACOES_CONFERENCIA.map(a => [a.acao, a.resolucao, a.rotulo])).toEqual([
       ['confirmar', 'confirmada_operacao', 'Entregue — conferi'],
       ['comprovante', 'entregue', 'Entregue — tenho comprovante'],
-      ['nao_esteve', 'nao_esteve_no_local', 'Não esteve no local'],
+      ['nao_esteve', 'nao_esteve_no_local', 'Não entregou'],
       ['ponto_errado', 'desatualizado', 'Ponto do cliente errado'],
       ['outra_placa', 'entregue_outra_placa', 'Entregue por outra placa'],
     ])
