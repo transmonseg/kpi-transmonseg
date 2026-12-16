@@ -9,7 +9,7 @@ import { normPlaca } from '@/lib/unitrac-api'
 import type { DiaGuardado } from './mesclar-envio'
 import type { LinhaEscala, LinhaRomaneio } from './types'
 
-export type AvisoRecibo = { tipo: 'sem_romaneio' | 'sem_escala' | 'nf_divergente' | 'veiculo_duas_cargas' | 'romaneio_sem_nf'; texto: string }
+export type AvisoRecibo = { tipo: 'sem_romaneio' | 'sem_escala' | 'nf_divergente' | 'veiculo_duas_cargas' | 'romaneio_sem_nf' | 'cargas_repetidas'; texto: string }
 
 function cargasDoRomaneio(linhas: LinhaRomaneio[]) {
   const m = new Map<string, { carga: string; placaNorm: string; nfs: Set<string> }>()
@@ -38,16 +38,25 @@ function descasamentos(escala: LinhaEscala[], linhas: LinhaRomaneio[]): AvisoRec
   return out
 }
 
-export function avisosDoRecibo(dia: DiaGuardado): AvisoRecibo[] {
+/** 16/12: cargas de dia anterior que o calculo tira da conta (cargas-repetidas.ts). */
+export type RepetidasRecibo = { cargas: string[]; nfs: number }
+
+export function avisosDoRecibo(dia: DiaGuardado, repetidas?: RepetidasRecibo): AvisoRecibo[] {
   const ehPao = (l: { carga?: string }) => String(l.carga ?? '').startsWith(PAO_PREFIXO)
+  // 16/12: a carga repetida nao e' "no romaneio e fora da escala" -- vira 1 linha.
+  const repetida = new Set(repetidas?.cargas ?? [])
   const avisos: AvisoRecibo[] = [
-    ...(dia.escalaEnviada ? descasamentos(dia.escala, dia.romaneio.filter(l => !ehPao(l))) : []),
+    ...(dia.escalaEnviada ? descasamentos(dia.escala, dia.romaneio.filter(l => !ehPao(l) && !repetida.has(l.carga))) : []),
     ...(dia.paoEnviado ? descasamentos(dia.pao.escala, dia.pao.linhas.filter(ehPao)) : []),
   ]
   if (dia.escalaEnviada) {
     for (const v of veiculosEmDuasCargas(dia.escala)) {
       avisos.push({ tipo: 'veiculo_duas_cargas', texto: `Placa ${v.placa} em ${v.cargas.length} cargas na escala (${v.cargas.join(' e ')}).` })
     }
+  }
+  if (repetidas && repetidas.cargas.length > 0) {
+    const n = repetidas.cargas.length
+    avisos.push({ tipo: 'cargas_repetidas', texto: `${n} ${n === 1 ? 'carga de dia anterior veio' : 'cargas de dias anteriores vieram'} de novo no romaneio (${repetidas.nfs.toLocaleString('pt-BR')} notas), já entregues e fora da escala de hoje. Não entram na conta de hoje: ${repetidas.cargas.join(', ')}.` })
   }
   // 03/11: romaneio com o campo da NF vazio (independe da escala ter vindo).
   for (const a of detectarRomaneioSemNf(dia.romaneio)) {

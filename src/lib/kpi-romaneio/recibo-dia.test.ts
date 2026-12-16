@@ -60,3 +60,25 @@ describe('avisosDoRecibo (F3-06)', () => {
     expect(avisos).toEqual([{ tipo: 'romaneio_sem_nf', texto: 'Carga 101465 (RBI1E10): o romaneio veio sem o número da NF em 2 clientes. Entraram no KPI pelo código do cliente (NF "SEMNF-…").' }])
   })
 })
+
+describe('cargas de dia anterior no recibo (16/12)', () => {
+  // 16/12: o romaneio veio com 22 cargas de 15/12 (648 NFs, ja entregues).
+  // O calculo ja as tirava da conta, mas o recibo listava as 22 como "esta no
+  // romaneio e nao esta na escala" -- a operacao achou que era erro de leitura.
+  it('carga repetida sai da lista "nao esta na escala" e vira 1 linha so', () => {
+    const extra: LinhaRomaneio[] = ['104873', '104874'].flatMap(carga => [0, 1].map(i => ({
+      carga, destino: '', placa: 'RQV6I51', motorista: '', ajudantes: [], nf: `${carga}-${i}`, clienteCodigo: '', clienteNome: '', endereco: '',
+    })))
+    const dia = { romaneio: [...romaneio23, ...extra], escala: escala23, pao: vazio, escalaEnviada: true, paoEnviado: false }
+    const avisos = avisosDoRecibo(dia, { cargas: ['104873', '104874'], nfs: 4 })
+    expect(avisos.some(a => a.texto.includes('104873') && a.tipo === 'sem_escala')).toBe(false)
+    expect(avisos.filter(a => a.tipo === 'cargas_repetidas').map(a => a.texto)).toEqual([
+      '2 cargas de dias anteriores vieram de novo no romaneio (4 notas), já entregues e fora da escala de hoje. Não entram na conta de hoje: 104873, 104874.',
+    ])
+  })
+  it('sem a informacao das repetidas (leitura falhou): continua como antes', () => {
+    const extra: LinhaRomaneio[] = [{ carga: '104873', destino: '', placa: 'RQV6I51', motorista: '', ajudantes: [], nf: 'x', clienteCodigo: '', clienteNome: '', endereco: '' }]
+    const avisos = avisosDoRecibo({ romaneio: [...romaneio23, ...extra], escala: escala23, pao: vazio, escalaEnviada: true, paoEnviado: false })
+    expect(avisos.some(a => a.tipo === 'sem_escala' && a.texto.includes('104873'))).toBe(true)
+  })
+})

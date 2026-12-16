@@ -11,6 +11,7 @@ import { enviarRioQualityAoMonitoramento, linhasComCoordenadasRQ, resumoEnvioRQ 
 import { mesclarEnvio, type DiaGuardado, type EnvioNovo } from '@/lib/kpi-romaneio/mesclar-envio'
 import { createServiceClient } from '@/lib/supabase/service'
 import { avisosDoRecibo } from '@/lib/kpi-romaneio/recibo-dia'
+import { tirarCargasRepetidas } from '@/lib/kpi-romaneio/cargas-repetidas'
 import { acessoAoVivo } from '../acesso'
 import { ehRelatorioOrdemRota, parseOrdemRota } from '@/lib/kpi-rioquality/parse-ordem-rota'
 import { guardarOrdemRota } from '@/lib/kpi-romaneio/ordem-rota-servidor'
@@ -122,6 +123,11 @@ export async function POST(req: NextRequest) {
   // F3-06 (ING-16): divergências escala x romaneio (e placa em 2 cargas) no
   // recibo, na hora -- antes só dentro da planilha. Não bloqueia.
   let recibo: { avisos: ReturnType<typeof avisosDoRecibo> } = { avisos: [] }
-  try { recibo = { avisos: avisosDoRecibo(dia) } } catch (err) { console.error('[kpi/ao-vivo] avisos do recibo falharam:', err) }
+  try {
+    // 16/12: cargas de dia anterior (as que o calculo tira da conta) saem da
+    // lista "no romaneio e fora da escala" e viram uma linha so'.
+    const repetidas = await tirarCargasRepetidas({ data, romaneio: dia.romaneio, escala: dia.escalaEnviada ? dia.escala : [] }, () => {})
+    recibo = { avisos: avisosDoRecibo(dia, repetidas.cargas.length ? { cargas: repetidas.cargas, nfs: repetidas.nfs } : undefined) }
+  } catch (err) { console.error('[kpi/ao-vivo] avisos do recibo falharam:', err) }
   return NextResponse.json({ ok: true, nfs, placas, monitoramento, recibo })
 }
