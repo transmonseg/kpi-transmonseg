@@ -159,8 +159,11 @@ export function sugerirTrocas(pontos: PontoCarga[], paradasPorPlaca: Map<string,
     let melhor = comPrioridade[0]
     if (!melhor) {
       const livre = vencedor(ranking.filter(r => r.pequena))
-      if (livre === null) continue
-      const escolhido = livre ?? vencedor(ranking.filter(r => !r.pequena))
+      const grande = vencedor(ranking.filter(r => !r.pequena))
+      // 17/12 (carga 105104): livre com 3 de 25 vencia o de carga grande com
+      // 10 de 25 (o certo). O livre so' vence com pelo menos o mesmo tanto.
+      const maxLivre = ranking.filter(r => r.pequena)[0]?.visitados ?? 0
+      const escolhido = grande && grande.visitados > maxLivre ? grande : livre === null ? null : livre ?? grande
       if (!escolhido) continue
       melhor = escolhido
     }

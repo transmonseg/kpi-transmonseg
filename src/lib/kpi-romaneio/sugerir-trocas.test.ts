@@ -67,6 +67,21 @@ describe('sugerirTrocas', () => {
     expect(sugerirTrocas([...enderecos, ...outra], paradas).map(s => s.placaSugerida)).toEqual(['RQR2G85'])
   })
 
+  // 17/12 (grupo, carga 105104): o RBG8J72 (livre, 3 de 25) saiu na frente do
+  // RBG4F53 (carga propria grande, 10 de 25, longe da propria rota) -- a
+  // operacao confirmou o RBG4F53. Livre so' vence com pelo menos o mesmo tanto.
+  it('carro de carga grande fez bem mais que o livre: fica o de carga grande (105104 17/12)', () => {
+    const carga = Array.from({ length: 25 }, (_, i) => ({ carga: '105104', placa: 'RBH4F35', endereco: `RUA ${i}, 1`, lat: -22.5 + i * 2000 * M, lng: -42.0 }))
+    const outra = Array.from({ length: 25 }, (_, i) => ({ carga: '105107', placa: 'RBG4F53', endereco: `RUA X, ${i}`, lat: -21 - i * 0.05, lng: -41 }))
+    const paradas = new Map([
+      ['RBH4F35', []],
+      ['RBG8J72', carga.slice(0, 3).map(e => parada('RBG8J72', e.lat, e.lng))],
+      ['RBG4F53', carga.slice(5, 15).map(e => parada('RBG4F53', e.lat, e.lng))],
+    ])
+    expect(sugerirTrocas([...carga, ...outra], paradas).map(s => [s.carga, s.placaSugerida, s.enderecosVisitados, s.motivo]))
+      .toEqual([['105104', 'RBG4F53', 10, 'absorvida']])
+  })
+
   it('escalado andou ate a rua da base (parada fora da base longe da carga): ainda sugere (TTI6E49 06/10)', () => {
     const paradas = new Map([
       ['TTK8A87', [parada('TTK8A87', -22.81, -43.265)]],
