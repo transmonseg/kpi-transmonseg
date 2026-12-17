@@ -153,14 +153,32 @@ async function textoDoPdf(buf: Buffer): Promise<string> {
   return (await pdfParse(buf)).text
 }
 
+// 17/12 (Ana): a escala às vezes não é reconhecida na 1a vez e na 2a sim
+// (não reproduzido com os PDFs do grupo). Registra o motivo e guarda uma
+// cópia do arquivo para achar a causa. Nunca lança.
+const PASTA_FALHAS = '/var/tmp/kpi-reconhecer-falhas'
+function avisarNaoReconhecido(nome: string, buf: Buffer, motivo: string): void {
+  console.warn(`[reconhecer-arquivo] ${new Date().toISOString()} não reconhecido "${nome}" (${buf.length} bytes): ${motivo}`)
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const fs = require('fs') as typeof import('fs')
+    fs.mkdirSync(PASTA_FALHAS, { recursive: true })
+    fs.writeFileSync(`${PASTA_FALHAS}/${Date.now()}-${nome.replace(/[^\w.-]+/g, '_')}`, buf)
+  } catch { /* só diagnóstico */ }
+}
+
 /** Reconhece um arquivo solto na área do dia. Nunca lança. */
 export async function reconhecerArquivo(buf: Buffer, nome: string): Promise<ArquivoReconhecido> {
   const cabeca = buf.subarray(0, 5).toString('latin1')
   if (cabeca.startsWith('PK')) return reconhecerPlanilha(buf, nome)
-  if (!cabeca.startsWith('%PDF')) return desconhecido(nome)
+  if (!cabeca.startsWith('%PDF')) { avisarNaoReconhecido(nome, buf, `não começa com %PDF (${JSON.stringify(cabeca)})`); return desconhecido(nome) }
   let texto: string
-  try { texto = await textoDoPdf(buf) } catch { return desconhecido(nome) }
+  try { texto = await textoDoPdf(buf) } catch (err) {
+    avisarNaoReconhecido(nome, buf, `falha ao ler o PDF: ${err instanceof Error ? err.message : String(err)}`)
+    return desconhecido(nome)
+  }
   const tipo = classificarTexto(texto)
+  if (tipo === 'desconhecido') avisarNaoReconhecido(nome, buf, `texto sem assinatura conhecida: ${JSON.stringify(texto.slice(0, 200))}`)
   try {
     switch (tipo) {
       case 'romaneio_entrega': {
