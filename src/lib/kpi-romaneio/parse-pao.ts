@@ -1,3 +1,4 @@
+import { copiaIsolada } from '@/lib/pdf-copia-isolada'
 import type { LinhaRomaneio, LinhaEscala } from './types'
 import { normPlaca } from '@/lib/unitrac-api'
 import { PAO_PREFIXO } from './constants'
@@ -458,6 +459,6 @@ export function parsePaoTexto(texto: string, data: string): ResultadoParsePao {
 export async function parsePao(buffer: Buffer, data: string): Promise<ResultadoParsePao> {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const pdfParse = require('pdf-parse') as (buf: Buffer) => Promise<{ text: string }>
-  const { text } = await pdfParse(buffer)
+  const { text } = await pdfParse(copiaIsolada(buffer))
   return parsePaoTexto(text, data)
 }

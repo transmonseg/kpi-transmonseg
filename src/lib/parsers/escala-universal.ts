@@ -1,3 +1,4 @@
+import { copiaIsolada } from '@/lib/pdf-copia-isolada'
 import ExcelJS from 'exceljs'
 import { normalizaPlaca, placaValida } from '@/lib/utils/placa'
 import type { LinhaEscala } from '@/lib/types/escala'
@@ -221,7 +222,7 @@ async function parsePdfUniversal(buffer: ArrayBuffer | Buffer, dataAlvo?: string
   const buf: Buffer = buffer instanceof ArrayBuffer ? Buffer.from(buffer) as Buffer : buffer as Buffer
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const pdfParse = require('pdf-parse')
-  const { text }: { text: string } = await pdfParse(buf)
+  const { text }: { text: string } = await pdfParse(copiaIsolada(buf))
 
   let dataDoc = dataAlvo
   if (!dataDoc) {

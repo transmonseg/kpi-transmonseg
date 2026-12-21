@@ -7,6 +7,7 @@
 // por veículo (header com placa + resumo), e em cada bloco extrai paradas
 // usando regex multilinha ancorado em lat/lng (estável).
 
+import { copiaIsolada } from '@/lib/pdf-copia-isolada'
 import type { ParadaUnitrac, ResumoVeiculo } from '@/lib/types/unitrac'
 import { corrigeOcrPlaca } from '@/lib/utils/placa'
 import { isRotaGigante } from '@/lib/kpi/rotas-gigantes'
@@ -411,7 +412,7 @@ export async function parseUnitracPdf(
     return parseUnitracPdfJs(buf, cadastroPlacas, marcadorBase)
   }
 
-  const result = await pdfParse(buf)
+  const result = await pdfParse(copiaIsolada(buf))
 
   if (process.env.PDF_SHADOW_MODE === 'true') {
     import('./unitrac-pdf-pdfjs').then(({ parseUnitracPdfJs }) =>

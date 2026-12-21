@@ -10,6 +10,7 @@
 //  - xlsx com Razão Social / Cidade / Placa (Relatório de Entregas da RQ; o de
 //    55 colunas traz a Nota Fiscal)
 // Só lê: nada é gravado aqui. Contagens com os MESMOS leitores do envio.
+import { copiaIsolada } from '@/lib/pdf-copia-isolada'
 import * as XLSX from 'xlsx'
 import { parseRomaneioTexto, extrairDataCabecalhoRomaneio } from './parse-romaneio'
 import { parseEscala } from './parse-escala'
@@ -150,7 +151,7 @@ function reconhecerPlanilha(buf: Buffer, nome: string): ArquivoReconhecido {
 async function textoDoPdf(buf: Buffer): Promise<string> {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const pdfParse = require('pdf-parse') as (b: Buffer) => Promise<{ text: string }>
-  return (await pdfParse(buf)).text
+  return (await pdfParse(copiaIsolada(buf))).text
 }
 
 // 17/12 (Ana): a escala às vezes não é reconhecida na 1a vez e na 2a sim

@@ -12,6 +12,7 @@
 //
 // Janela de entrega 09-15h → turno MANHA. rede_id = GUANABARA.
 
+import { copiaIsolada } from '@/lib/pdf-copia-isolada'
 import type { LinhaEscala } from '@/lib/types/escala'
 import { normalizaPlaca } from '@/lib/utils/placa'
 
@@ -332,7 +333,7 @@ export async function parseEscalaGuanabaraPdf(
   dataAlvo?: string,
 ): Promise<LinhaEscala[]> {
   const buf = buffer instanceof ArrayBuffer ? Buffer.from(buffer) : buffer
-  const result = await pdfParse(buf)
+  const result = await pdfParse(copiaIsolada(buf))
   const fullText = result.text ?? ''
 
   // pdf-parse v1 pode quebrar uma linha de rota em várias — junta continuações

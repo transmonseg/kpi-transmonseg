@@ -1,3 +1,4 @@
+import { copiaIsolada } from '@/lib/pdf-copia-isolada'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
@@ -49,7 +50,7 @@ async function extrairAlteracoesPdf(
   // de alteração 06.06: pdf-parse=0 chars, pdfjs=641 chars).
   let text = ''
   try {
-    text = (await pdfParse(buf)).text
+    text = (await pdfParse(copiaIsolada(buf))).text
   } catch {
     text = ''
   }

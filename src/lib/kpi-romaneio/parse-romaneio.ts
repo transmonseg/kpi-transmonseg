@@ -1,3 +1,4 @@
+import { copiaIsolada } from '@/lib/pdf-copia-isolada'
 import type { LinhaRomaneio } from './types'
 import { ENDERECO_NAO_IDENTIFICADO } from './correcao-por-alvo'
 import { nfSemNumero } from './nf-sem-numero'
@@ -94,7 +95,7 @@ export function extrairDataCabecalhoRomaneio(texto: string): string | null {
 export async function parseRomaneioComData(buffer: Buffer): Promise<{ linhas: LinhaRomaneio[]; data: string | null }> {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const pdfParse = require('pdf-parse') as (buf: Buffer) => Promise<{ text: string }>
-  const { text } = await pdfParse(buffer)
+  const { text } = await pdfParse(copiaIsolada(buffer))
   return { linhas: parseRomaneioTexto(text), data: extrairDataCabecalhoRomaneio(text) }
 }
 
