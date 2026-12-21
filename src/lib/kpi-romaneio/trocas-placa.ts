@@ -39,20 +39,24 @@ export async function resolverPlacaDigitada(
 
 /** Substitui placaEscala -> placaReal no romaneio e na escala. Troca com
  *  `carga` só vale pra aquela carga; sem carga, pra todas da placa no dia.
- *  Várias trocas pra mesma placa/carga: a última da lista vence. */
+ *  A troca da carga vale mais que a da placa inteira, em qualquer ordem (21/12:
+ *  a 105447 confirmada no TTH6H80 foi parar no RBH4F35 quando a mútua do
+ *  RBI1A49 veio depois). Entre trocas do mesmo tipo, a última da lista vence. */
 export function aplicarTrocasDePlaca<
   R extends { carga: string; placa: string },
   E extends { carga: string; placaRaw: string; placaNorm: string },
 >(romaneio: R[], escala: E[], trocas: TrocaPlaca[]): { romaneio: R[]; escala: E[]; aplicadas: number } {
   const destino = (carga: string, placa: string): string | null => {
     const p = normPlaca(placa)
-    let real: string | null = null
+    let daCarga: string | null = null
+    let daPlaca: string | null = null
     for (const t of trocas) {
       if (normPlaca(t.placaEscala) !== p) continue
-      if (t.carga != null && t.carga.trim() !== '' && t.carga.trim() !== carga.trim()) continue
-      real = normPlaca(t.placaReal)
+      const c = t.carga?.trim() ?? ''
+      if (c === '') daPlaca = normPlaca(t.placaReal)
+      else if (c === carga.trim()) daCarga = normPlaca(t.placaReal)
     }
-    return real
+    return daCarga ?? daPlaca
   }
   let aplicadas = 0
   const novoRomaneio = romaneio.map(l => {

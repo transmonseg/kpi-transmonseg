@@ -83,6 +83,18 @@ describe('aplicarTrocasDePlaca', () => {
   })
 })
 
+describe('troca da carga vale mais que a da placa inteira (21/12, RBI1A49)', () => {
+  const romaneio = [rom('105447', 'RBI1A49', 'a'), rom('105407', 'RBI1A49', 'b'), rom('105406', 'RBH4F35', 'c')]
+  const escala = [esc('105447', 'RBI1A49'), esc('105407', 'RBI1A49'), esc('105406', 'RBH4F35')]
+  const daCarga = { carga: '105447', placaEscala: 'RBI1A49', placaReal: 'TTH6H80' }
+  const mutua = [{ carga: null, placaEscala: 'RBI1A49', placaReal: 'RBH4F35' }, { carga: null, placaEscala: 'RBH4F35', placaReal: 'RBI1A49' }]
+  it.each([['antes', [daCarga, ...mutua]], ['depois', [...mutua, daCarga]]])('carga confirmada %s da mútua: fica no carro dela', (_n, trocas) => {
+    const r = aplicarTrocasDePlaca(romaneio, escala, trocas)
+    expect(r.romaneio.map(l => l.placa)).toEqual(['TTH6H80', 'RBH4F35', 'RBI1A49'])
+    expect(r.escala.map(e => e.placaNorm)).toEqual(['TTH6H80', 'RBH4F35', 'RBI1A49'])
+  })
+})
+
 describe('carga sem placa no romaneio (pão 05/10)', () => {
   it('troca com placa da escala vazia e carga: põe a placa só naquela carga', () => {
     const r = aplicarTrocasDePlaca([rom('PAO-9', '', '1'), rom('PAO-11', '', '2')], [], [{ carga: 'PAO-9', placaEscala: '', placaReal: 'TOS1H26' }])

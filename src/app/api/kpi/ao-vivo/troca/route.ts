@@ -185,11 +185,17 @@ async function nfsDaCarga(ctx: Ctx, data: string, carga: string): Promise<string
 }
 
 /** NFs de uma placa no romaneio do dia (normal + pão). Placa = a de escala
- *  original (o romaneio guardado ainda não tem a troca aplicada). */
+ *  original (o romaneio guardado ainda não tem a troca aplicada). Carga com
+ *  troca própria fica de fora: já está no carro dela (21/12, RBI1A49/105447). */
 async function nfsDaPlaca(ctx: Ctx, data: string, placa: string): Promise<string[]> {
   const p = normalizarPlacaDigitada(placa)
   const linhas = (await ctx.romaneio(data)) ?? []
-  return [...new Set(linhas.filter(l => l.placa && normalizarPlacaDigitada(l.placa) === p && l.nf).map(l => l.nf as string))]
+  const { data: trocas, error } = await createServiceClient().from('kpi_troca_placa').select('carga, placa_escala').eq('empresa', ctx.empresa).eq('data', data)
+  if (error) throw new Error(error.message)
+  const comTroca = new Set((trocas ?? [])
+    .filter(t => normalizarPlacaDigitada((t.placa_escala as string | null) ?? '') === p)
+    .map(t => (t.carga as string | null)?.trim()).filter(Boolean))
+  return [...new Set(linhas.filter(l => l.placa && normalizarPlacaDigitada(l.placa) === p && l.nf && !comTroca.has(l.carga?.trim())).map(l => l.nf as string))]
 }
 
 type LinhaRomaneio = { nf?: string; carga?: string; placa?: string }

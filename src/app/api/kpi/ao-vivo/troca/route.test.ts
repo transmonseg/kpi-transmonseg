@@ -65,6 +65,21 @@ describe('POST /api/kpi/ao-vivo/troca (modos)', () => {
     expect(corpos(fetchMock)).toContainEqual({ data: '2026-10-13', placaDe: 'BBB2B22', placaPara: 'AAA1A11', nfs: ['NF-B'] })
   })
 
+  it('21/12: carga ja confirmada em outro carro nao entra na troca da placa inteira (nem no desfazer)', async () => {
+    db.romaneioPorData = { '2026-10-13': { romaneio: [...romaneio13.romaneio, { placa: 'AAA1A11', nf: 'NF-X', carga: 'C3' }], pao: { linhas: [] } } }
+    db.trocas = [
+      { id: 1, data: '2026-10-13', carga: 'C3', placa_escala: 'AAA1A11', placa_real: 'TOS5E38' },
+      { id: 2, data: '2026-10-13', carga: null, placa_escala: 'AAA1A11', placa_real: 'BBB2B22' },
+    ]
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ ok: true, pontos: 1 })))
+    vi.stubGlobal('fetch', fetchMock)
+    await post({ modo: 'mutua', placaEscala: 'AAA1A11', placaB: 'BBB2B22' })
+    expect(corpos(fetchMock).map(c => c.nfs)).toEqual([['NF-A'], ['NF-B']])
+    fetchMock.mockClear()
+    await post({ modo: 'desfazer', id: 2 })
+    expect(corpos(fetchMock).map(c => c.nfs)).toEqual([['NF-A']])
+  })
+
   it('substituir: 1 movimento A->B com as NFs de A', async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true, pontos: 1 })))
     vi.stubGlobal('fetch', fetchMock)
